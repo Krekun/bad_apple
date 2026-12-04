@@ -16,6 +16,7 @@ import pyarrow.parquet as pq
 import shapely
 from tqdm import tqdm
 
+from bad_apple_postal.frames import PolarityTracker
 from bad_apple_postal.hud import HudComposer
 from bad_apple_postal.manifest import (
     SCHEMA_VERSION,
@@ -40,6 +41,14 @@ TOKYO_CENTER_LONLAT = (139.70, 35.675)
 
 TOKYO_BAY_BBOX_LONLAT = (139.52, 35.50, 139.96, 35.77)
 TOKYO_BAY_CENTER_LONLAT = (139.74, 35.635)
+
+SAPPORO_BBOX_LONLAT = (141.15, 42.95, 141.55, 43.17)
+SAPPORO_CENTER_LONLAT = (141.35, 43.06)
+
+AERIAL_REGIONS: dict[str, tuple[tuple[float, float, float, float], tuple[float, float], str]] = {
+    "tokyo_bay": (TOKYO_BAY_BBOX_LONLAT, TOKYO_BAY_CENTER_LONLAT, "東京ベイ 航空写真ネオン"),
+    "sapporo": (SAPPORO_BBOX_LONLAT, SAPPORO_CENTER_LONLAT, "札幌周辺 航空写真ネオン"),
+}
 
 TOKYO_AREAS_SCHEMA = pa.schema(
     [
@@ -87,6 +96,7 @@ def aggregate_polygon_brightness(
     px_counts: np.ndarray,
     fallback_yx: tuple[np.ndarray, np.ndarray],
     threshold: float = 128.0,
+    fg_color: int = 255,
 ) -> np.ndarray:
     """Compute boolean lit array of length N_poly for one grayscale frame."""
     n_poly = len(px_counts)
@@ -103,6 +113,8 @@ def aggregate_polygon_brightness(
         fy, fx = fallback_yx
         zero_idx = np.nonzero(~has_px)[0]
         means[zero_idx] = gray_frame[fy[zero_idx], fx[zero_idx]]
+    if fg_color == 0:
+        return means < threshold
     return means >= threshold
 
 
@@ -116,6 +128,8 @@ def build_and_render_tokyo_fixed_map(
     bbox_lonlat: tuple[float, float, float, float] = TOKYO_BBOX_LONLAT,
     center_lonlat: tuple[float, float] = TOKYO_CENTER_LONLAT,
     render_video: bool = True,
+    auto_foreground: bool = False,
+    region_title: str = "東京近郊 固定マップ",
 ) -> Path:
     """Build Greater Tokyo fixed-map manifest and render 1280x720 HUD video."""
     lon0, lat0, lon1, lat1 = bbox_lonlat
@@ -221,10 +235,12 @@ def build_and_render_tokyo_fixed_map(
     frame_rows: list[dict[str, Any]] = []
     lit_packed_rows: list[np.ndarray] = []
     lit_counts: list[int] = []
+    tracker = PolarityTracker(low=0.47, high=0.53)
+    prev_is_black: np.ndarray | None = None
 
     try:
         frame_idx = 0
-        pbar = tqdm(total=total_frames_est, desc="Sampling Tokyo frames")
+        pbar = tqdm(total=total_frames_est, desc="Sampling fixed-map frames")
         while True:
             ok, bgr = cap.read()
             if not ok:
@@ -233,25 +249,48 @@ def build_and_render_tokyo_fixed_map(
             if gray.shape != (360, 480):
                 gray = cv2.resize(gray, (480, 360), interpolation=cv2.INTER_AREA)
 
-            lit = aggregate_polygon_brightness(
-                gray,
-                label_360,
-                px_counts_360,
-                (fallback_y, fallback_x),
-                threshold=128.0,
-            )
+            is_black = gray < 128
+            black_frac = float(is_black.mean())
+            is_cut = False
+            if prev_is_black is not None:
+                is_cut = float(np.logical_xor(is_black, prev_is_black).mean()) > 0.35
+            prev_is_black = is_black
+
+            if auto_foreground:
+                fg_color, bg_color = tracker.update(black_frac, is_cut)
+                if black_frac < 0.001 or black_frac > 0.999:
+                    lit = np.zeros(n_poly, dtype=bool)
+                else:
+                    lit = aggregate_polygon_brightness(
+                        gray,
+                        label_360,
+                        px_counts_360,
+                        (fallback_y, fallback_x),
+                        threshold=128.0,
+                        fg_color=fg_color,
+                    )
+            else:
+                fg_color, bg_color = 255, 0
+                lit = aggregate_polygon_brightness(
+                    gray,
+                    label_360,
+                    px_counts_360,
+                    (fallback_y, fallback_x),
+                    threshold=128.0,
+                    fg_color=255,
+                )
+
             lit_packed_rows.append(np.packbits(lit))
             n_lit = int(np.count_nonzero(lit))
             lit_counts.append(n_lit)
-            black_frac = float((gray < 128).mean())
             frame_rows.append(
                 {
                     "frame_idx": frame_idx,
                     "pts_sec": float(frame_idx / fps),
-                    "fg_color": 255,
-                    "bg_color": 0,
+                    "fg_color": fg_color,
+                    "bg_color": bg_color,
                     "black_fraction": black_frac,
-                    "is_cut": False,
+                    "is_cut": is_cut,
                 }
             )
             frame_idx += 1
@@ -276,7 +315,8 @@ def build_and_render_tokyo_fixed_map(
         {
             "schema_version": SCHEMA_VERSION,
             "mode": "fixed_map",
-            "region_title": "東京近郊 固定マップ",
+            "region_title": region_title,
+            "auto_foreground": auto_foreground,
             "source_video": str(video_path.resolve()),
             "source_video_sha256": sha256_file(video_path),
             "areas_source": str(areas_parquet.resolve()),
@@ -608,9 +648,17 @@ def build_and_render_tokyo_aerial_neon(
     out_run_dir: Path,
     out_mp4: Path,
     zoom: int = 13,
+    region: str = "tokyo_bay",
+    auto_foreground: bool = True,
 ) -> Path:
-    """Build Tokyo Bay fixed-map manifest, fetch GSI aerial mosaic, and render neon MP4."""
+    """Build regional fixed-map manifest, fetch GSI aerial mosaic, and render neon MP4."""
     from bad_apple_postal.aerial import build_aerial_background
+
+    if region not in AERIAL_REGIONS:
+        raise ValueError(
+            f"Unknown aerial region '{region}'; expected one of {list(AERIAL_REGIONS)}"
+        )
+    bbox, center, title = AERIAL_REGIONS[region]
 
     build_and_render_tokyo_fixed_map(
         areas_parquet=areas_parquet,
@@ -619,13 +667,16 @@ def build_and_render_tokyo_aerial_neon(
         minimap_png=minimap_png,
         out_run_dir=out_run_dir,
         out_mp4=out_mp4,
-        bbox_lonlat=TOKYO_BAY_BBOX_LONLAT,
-        center_lonlat=TOKYO_BAY_CENTER_LONLAT,
+        bbox_lonlat=bbox,
+        center_lonlat=center,
         render_video=False,
+        auto_foreground=auto_foreground,
+        region_title=title,
     )
 
     run_meta = read_run_json(out_run_dir / "run.json")
-    run_meta["region_title"] = "東京ベイ 航空写真ネオン"
+    run_meta["region_title"] = title
+    run_meta["region"] = region
     run_meta["aerial_zoom"] = zoom
     run_meta["aerial_layer"] = "seamlessphoto"
     write_run_json(out_run_dir / "run.json", run_meta)
@@ -634,7 +685,7 @@ def build_and_render_tokyo_aerial_neon(
     mat_720 = scale_similarity_matrix(mat_360, 2.0)
     aerial_bgr = build_aerial_background(
         mat_out=mat_720,
-        center_lonlat=TOKYO_BAY_CENTER_LONLAT,
+        center_lonlat=center,
         width=960,
         height=720,
         cache_dir=tiles_cache_dir,

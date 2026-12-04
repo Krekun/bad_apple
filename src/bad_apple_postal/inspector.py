@@ -809,6 +809,23 @@ def create_app(
             }
         )
 
+    p2_sap_dir = runs_root / "phase2_sapporo_aerial"
+    p2_sap_mp4 = out_root / "phase2_sapporo_aerial_neon.mp4"
+    if (p2_sap_dir / "run.json").exists() and p2_sap_mp4.exists():
+        stores["phase2_sapporo_aerial"] = FixedMapInspectorStore(p2_sap_dir)
+        videos["phase2_sapporo_aerial"] = p2_sap_mp4
+        run_catalog.append(
+            {
+                "id": "phase2_sapporo_aerial",
+                "label": "札幌周辺 航空写真ネオン",
+                "mode": "fixed_map",
+                "video_url": "/video/phase2_sapporo_aerial.mp4",
+                "video_aspect": "16:9",
+                "overlay_viewbox": "0 0 640 360",
+                "supports_overlay": False,
+            }
+        )
+
     default_run_id = run_catalog[0]["id"] if run_catalog else "phase1"
 
     resolved_lookup = lookup_db or Path("artifacts/postal_lookup.sqlite")

@@ -249,6 +249,12 @@ def test_fixed_map_matrix_and_brightness_aggregation() -> None:
     )
     assert np.array_equal(lit_dark, np.array([True, False, False]))
 
+    # Black foreground polarity (fg_color=0) lights dark regions instead of white background
+    lit_black_fg = aggregate_polygon_brightness(
+        gray, label_grid, px_counts, fallback_dark, threshold=128.0, fg_color=0
+    )
+    assert np.array_equal(lit_black_fg, np.array([False, True, True]))
+
 
 def test_aerial_tile_coords_and_municipality_neon_palette() -> None:
     """Verify Web Mercator tile coordinates at Tokyo Station and deterministic neon palette."""

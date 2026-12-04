@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>Bad Apple!! 郵便番号ポリゴン インスペクター</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elevated: #121722;
+      --bg-card: #161d2b;
+      --bg-card-hover: #1d2638;
+      --bg-input: #0e131d;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #eef2f8;
+      --text-muted: #9aa7bd;
+      --text-dim: #6f7c93;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.24);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      overscroll-behavior-y: contain;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(11, 14, 20, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      flex-shrink: 0;
+    }
+
+    .header-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Layout Shell */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Player Area (Mobile-first) */
+    .player-column {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .run-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(18, 23, 34, 0.72);
+    }
+
+    .run-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .run-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .run-pill:hover {
+      color: var(--text);
+      background: var(--bg-card-hover);
+    }
+
+    .run-pill.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      transition: opacity 0.15s ease;
+    }
+
+    .seg-group.is-disabled {
+      opacity: 0.45;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cut-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    /* Video Stage (4:3 or 16:9) */
+    .stage-wrap {
+      width: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 44vh;
+      background: #000;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .video-stage.is-wide {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Keep aspect ratio exact when constrained by max-height */
+    @supports (aspect-ratio: 4 / 3) {
+      .video-stage {
+        width: min(100%, calc(44vh * 4 / 3));
+      }
+      .video-stage.is-wide {
+        width: min(100%, calc(44vh * 16 / 9));
+      }
+    }
+
+    #player {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      background: #000;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.15s ease;
+    }
+
+    #overlay.hidden {
+      opacity: 0;
+    }
+
+    .poly-path {
+      fill-rule: evenodd;
+      vector-effect: non-scaling-stroke;
+      transition: opacity 0.14s ease, stroke-width 0.14s ease;
+    }
+
+    .poly-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      paint-order: stroke;
+      stroke: rgba(11, 15, 23, 0.92);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      dominant-baseline: central;
+      text-anchor: middle;
+    }
+
+    .poly-label-sub {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    /* Frame Stepper & Scrubbing Bar */
+    .controls-bar {
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--bg-elevated);
+    }
+
+    .scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .frame-slider {
+      flex: 1;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .jump-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .jump-input {
+      width: 68px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 16px;
+      text-align: right;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.12s ease, transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
+    /* Main Inspector Column */
+    .inspector-column {
+      flex: 1;
+      min-width: 0;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 12px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Grids */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .placement-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .placement-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .placement-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px var(--accent-glow);
+      background: #172336;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .mini-svg-box {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+    }
+
+    .mini-svg-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-header-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .postcode {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .address {
+      font-size: 14px;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .iou-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .iou-good {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .iou-mid {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .iou-low {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .lit-badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .info-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .meta-chip {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      font-weight: 600;
+      color: #bae6fd;
+    }
+
+    .ext-link:hover {
+      background: rgba(56, 189, 248, 0.12);
+      text-decoration: none;
+    }
+
+    /* Empty / Loading State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    /* Stats Tab */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title:first-child {
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+    }
+
+    .chart-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #iou-chart {
+      width: 100%;
+      height: 165px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .rank-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .rank-num {
+      width: 26px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .rank-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Prefecture Bars */
+    .pref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pref-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .pref-row:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .pref-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .pref-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .pref-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* Search Tab */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 36px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .chip-btn {
+      min-height: 32px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .frame-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .frame-chip {
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .frame-chip:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    /* Modal / Drawer for Area Frame Ranges */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 640px;
+      max-height: 82vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px 18px 0 0;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+    }
+
+    .range-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Desktop two-column layout */
+    @media (min-width: 960px) {
+      .layout {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 16px;
+      }
+
+      .player-column {
+        width: 520px;
+        flex-shrink: 0;
+        top: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .video-stage,
+      .video-stage.is-wide {
+        width: 100%;
+        max-height: none;
+      }
+
+      .inspector-column {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .drawer-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .drawer {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-title">
+      <span>Bad Apple!! 郵便番号ポリゴン</span>
+      <span class="app-badge">Inspector</span>
+    </div>
+    <div class="header-meta tabular" id="header-meta">読み込み中...</div>
+  </header>
+
+  <main class="layout">
+    <!-- Sticky Top / Left Player Area -->
+    <section class="player-column" aria-label="動画プレイヤーとフレーム操作">
+      <div class="run-bar" id="run-bar" role="tablist" aria-label="レンダリング種別切替"></div>
+
+      <div class="quick-bar">
+        <div class="quick-controls">
+          <div class="seg-group" role="group" aria-label="映像ソース切替">
+            <button type="button" class="seg-btn active" id="btn-src-run" data-src="run">出力動画</button>
+            <button type="button" class="seg-btn" id="btn-src-source" data-src="source">元動画</button>
+          </div>
+          <div class="seg-group" id="overlay-mode-group" role="group" aria-label="ポリゴン枠・ラベル表示">
+            <button type="button" class="seg-btn" data-overlay-mode="off">OFF</button>
+            <button type="button" class="seg-btn" data-overlay-mode="outline">枠のみ</button>
+            <button type="button" class="seg-btn active" data-overlay-mode="postcode">郵便番号</button>
+            <button type="button" class="seg-btn" data-overlay-mode="municipality">市区町村まで</button>
+          </div>
+        </div>
+        <div class="status-pill tabular" id="status-pill">#0 • 0.00s • — • 0個</div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="video-stage" id="video-stage">
+          <video id="player" playsinline preload="metadata" controls></video>
+          <svg id="overlay" viewBox="0 0 480 360" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="scrub-row">
+          <input
+            id="frame-slider"
+            class="frame-slider"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            aria-label="フレームスライダー"
+          />
+          <form class="jump-box" id="jump-form">
+            <input
+              id="jump-input"
+              class="jump-input tabular"
+              type="number"
+              min="0"
+              value="0"
+              inputmode="numeric"
+              aria-label="フレーム番号入力"
+            />
+            <button type="submit" class="btn btn-sm">移動</button>
+          </form>
+        </div>
+
+        <div class="step-row">
+          <button type="button" class="btn" id="btn-step-m10">-10f</button>
+          <button type="button" class="btn" id="btn-step-m1">-1f</button>
+          <button type="button" class="btn btn-primary" id="btn-play-pause">再生</button>
+          <button type="button" class="btn" id="btn-step-p1">+1f</button>
+          <button type="button" class="btn" id="btn-step-p10">+10f</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs & Detail Panels -->
+    <section class="inspector-column" aria-label="フレーム・統計・検索パネル">
+      <nav class="tab-nav" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="frame">
+          <span>このフレーム</span>
+          <span class="tab-count tabular" id="tab-frame-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stats">
+          <span>統計・ランキング</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="search">
+          <span>地名・番号検索</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Current Frame Placements -->
+      <div class="tab-panel active" id="panel-frame" role="tabpanel">
+        <div id="frame-placements" class="cards-list">
+          <div class="empty-state"><strong>読み込み中...</strong>フレーム情報を取得しています。</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Statistics & Rankings -->
+      <div class="tab-panel" id="panel-stats" role="tabpanel">
+        <div class="section-title"><span>全体サマリー</span></div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="section-title"><span id="timeline-title">IoU タイムライン</span></div>
+        <div class="chart-card">
+          <div class="chart-hint">
+            <span>グラフをタップ / ドラッグしてその時刻へジャンプ</span>
+            <span class="tabular" id="chart-readout">—</span>
+          </div>
+          <svg id="iou-chart" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="section-title" id="bw-section-header">
+          <span>ベスト / ワースト IoU フレーム</span>
+          <div class="seg-group" role="group" aria-label="ベストワースト切替">
+            <button type="button" class="seg-btn active" id="btn-bw-best">ベスト20</button>
+            <button type="button" class="seg-btn" id="btn-bw-worst">ワースト20</button>
+          </div>
+        </div>
+        <div class="rank-list" id="bw-list"></div>
+
+        <div class="section-title"><span id="top-areas-title">よく使われた郵便番号 Top 30</span></div>
+        <div class="rank-list" id="top-areas-list"></div>
+
+        <div class="section-title"><span id="pref-title">都道府県別ランキング（全47都道府県）</span></div>
+        <div class="pref-list" id="pref-list"></div>
+      </div>
+
+      <!-- Tab 3: Search -->
+      <div class="tab-panel" id="panel-search" role="tabpanel">
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="例: 渋谷, 札幌, 864-0013"
+              autocomplete="off"
+            />
+            <button type="button" class="clear-btn" id="btn-search-clear" title="クリア" aria-label="検索をクリア">×</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-search-go">検索</button>
+        </div>
+
+        <div class="preset-chips" id="preset-chips">
+          <button type="button" class="chip-btn" data-q="東京">東京</button>
+          <button type="button" class="chip-btn" data-q="京都">京都</button>
+          <button type="button" class="chip-btn" data-q="北海道">北海道</button>
+          <button type="button" class="chip-btn" data-q="沖縄">沖縄</button>
+          <button type="button" class="chip-btn" data-q="864-0013">864-0013</button>
+        </div>
+
+        <div id="search-status" class="header-meta" style="margin-bottom: 8px;"></div>
+        <div id="search-results" class="cards-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Area Appearances Drawer -->
+  <div class="drawer-backdrop" id="area-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div style="min-width: 0;">
+          <div id="drawer-title" class="postcode">〒---</div>
+          <div id="drawer-subtitle" class="address" style="font-size: 13px; color: var(--text-muted);"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-drawer-close">閉じる</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PALETTE = [
+        "#38bdf8", // sky
+        "#fb7185", // rose
+        "#34d399", // emerald
+        "#fbbf24", // amber
+        "#a78bfa", // violet
+        "#f472b6", // pink
+        "#4ade80", // green
+        "#f97316", // orange
+        "#22d3ee", // cyan
+        "#c084fc", // purple
+      ];
+
+      const MAX_FRAME_CACHE = 250;
+      const CHART_W = 600;
+      const CHART_H = 165;
+      const CHART_PAD_L = 38;
+      const CHART_PAD_R = 10;
+      const CHART_PAD_T = 12;
+      const CHART_PAD_B = 24;
+
+      const state = {
+        runs: [],
+        currentRunId: "phase1",
+        summary: null,
+        fps: 30,
+        totalFrames: 0,
+        width: 480,
+        height: 360,
+        currentFrame: 0,
+        overlayMode: "postcode", // "off" | "outline" | "postcode" | "municipality"
+        videoSource: "run", // "run" | "source"
+        selectedPlacementId: null,
+        bwMode: "best",
+        frameCache: new Map(),
+        pendingFrames: new Map(),
+        areaCache: new Map(),
+        currentFrameData: null,
+        timelineData: [],
+        switchSeq: 0,
+        runSwitchSeq: 0,
+        rvfcHandle: null,
+        searchTimer: null,
+        lastSearchQuery: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const runBar = $("run-bar");
+      const videoStage = $("video-stage");
+      const player = $("player");
+      const overlay = $("overlay");
+      const statusPill = $("status-pill");
+      const headerMeta = $("header-meta");
+      const frameSlider = $("frame-slider");
+      const jumpInput = $("jump-input");
+      const btnPlayPause = $("btn-play-pause");
+      const btnSrcRun = $("btn-src-run");
+      const btnSrcSource = $("btn-src-source");
+      const overlayModeGroup = $("overlay-mode-group");
+      const tabFrameCount = $("tab-frame-count");
+      const framePlacementsEl = $("frame-placements");
+      const kpiGridEl = $("kpi-grid");
+      const timelineTitleEl = $("timeline-title");
+      const iouChartEl = $("iou-chart");
+      const chartReadoutEl = $("chart-readout");
+      const bwSectionHeaderEl = $("bw-section-header");
+      const bwListEl = $("bw-list");
+      const topAreasListEl = $("top-areas-list");
+      const prefTitleEl = $("pref-title");
+      const prefListEl = $("pref-list");
+      const searchInput = $("search-input");
+      const searchStatusEl = $("search-status");
+      const searchResultsEl = $("search-results");
+      const drawerBackdrop = $("area-drawer-backdrop");
+      const drawerTitle = $("drawer-title");
+      const drawerSubtitle = $("drawer-subtitle");
+      const drawerBody = $("drawer-body");
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatNum(n) {
+        return Number(n ?? 0).toLocaleString("ja-JP");
+      }
+
+      function iouClass(iou) {
+        if (iou >= 0.85) return "iou-good";
+        if (iou >= 0.70) return "iou-mid";
+        return "iou-low";
+      }
+
+      function colorForPlacement(p, idx) {
+        const key = Number.isFinite(p.track_id) ? Math.abs(p.track_id) : idx;
+        return PALETTE[key % PALETTE.length];
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function getActiveRun() {
+        return state.runs.find((r) => r.id === state.currentRunId) || state.runs[0] || null;
+      }
+
+      function isFixedMapMode() {
+        const run = getActiveRun();
+        return (state.summary && state.summary.mode === "fixed_map") || (run && run.mode === "fixed_map");
+      }
+
+      function isOverlaySupported() {
+        const run = getActiveRun();
+        return Boolean(run && run.supports_overlay && state.videoSource === "run");
+      }
+
+      function syncStageAndOverlay() {
+        const run = getActiveRun();
+        const effectiveAspect = state.videoSource === "source"
+          ? "4:3"
+          : (run && run.video_aspect) || "4:3";
+        videoStage.classList.toggle("is-wide", effectiveAspect === "16:9");
+
+        const viewBox = (run && run.overlay_viewbox) || `0 0 ${state.width} ${state.height}`;
+        overlay.setAttribute("viewBox", viewBox);
+
+        const supported = isOverlaySupported();
+        overlayModeGroup.classList.toggle("is-disabled", !supported);
+        overlayModeGroup.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.disabled = !supported;
+          btn.classList.toggle("active", btn.dataset.overlayMode === state.overlayMode);
+        });
+
+        const shouldShow = supported && state.overlayMode !== "off";
+        overlay.classList.toggle("hidden", !shouldShow);
+      }
+
+      function miniSvgHtml(svgPath, color = "#38bdf8") {
+        const safePath = escapeHtml(svgPath || "");
+        return `
+          <div class="mini-svg-box">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path d="${safePath}" fill="${color}" fill-opacity="0.32" stroke="${color}" stroke-width="3" fill-rule="evenodd" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        `;
+      }
+
+      // LRU Cache Helpers (keyed by `${runId}:${frameIdx}`)
+      function frameKey(runId, frameIdx) {
+        return `${runId}:${frameIdx}`;
+      }
+
+      function cacheGet(runId, frameIdx) {
+        const key = frameKey(runId, frameIdx);
+        if (!state.frameCache.has(key)) return undefined;
+        const val = state.frameCache.get(key);
+        state.frameCache.delete(key);
+        state.frameCache.set(key, val);
+        return val;
+      }
+
+      function cacheSet(runId, frameIdx, data) {
+        const key = frameKey(runId, frameIdx);
+        if (state.frameCache.has(key)) {
+          state.frameCache.delete(key);
+        } else if (state.frameCache.size >= MAX_FRAME_CACHE) {
+          const oldestKey = state.frameCache.keys().next().value;
+          state.frameCache.delete(oldestKey);
+        }
+        state.frameCache.set(key, data);
+      }
+
+      async function fetchFrame(frameIdx, runId = state.currentRunId) {
+        const cached = cacheGet(runId, frameIdx);
+        if (cached) return cached;
+
+        const key = frameKey(runId, frameIdx);
+        if (state.pendingFrames.has(key)) {
+          return state.pendingFrames.get(key);
+        }
+
+        const req = fetch(`/api/frame/${frameIdx}?run=${encodeURIComponent(runId)}`)
+          .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then((data) => {
+            cacheSet(runId, frameIdx, data);
+            return data;
+          })
+          .finally(() => {
+            state.pendingFrames.delete(key);
+          });
+
+        state.pendingFrames.set(key, req);
+        return req;
+      }
+
+      function prefetchNeighbors(centerFrame, runId = state.currentRunId) {
+        if (!player.paused) return;
+        for (let offset = 1; offset <= 3; offset++) {
+          const target = centerFrame + offset;
+          const key = frameKey(runId, target);
+          if (target < state.totalFrames && !state.frameCache.has(key) && !state.pendingFrames.has(key)) {
+            fetchFrame(target, runId).catch(() => {});
+          }
+        }
+      }
+
+      // Frame rendering
+      function renderOverlay(frameData) {
+        if (
+          !isOverlaySupported() ||
+          state.overlayMode === "off" ||
+          !frameData ||
+          !frameData.placements ||
+          frameData.placements.length === 0
+        ) {
+          overlay.innerHTML = "";
+          return;
+        }
+
+        const ns = "http://www.w3.org/2000/svg";
+        const frag = document.createDocumentFragment();
+        const hasSelection = state.selectedPlacementId !== null &&
+          frameData.placements.some((p) => p.placement_id === state.selectedPlacementId);
+        const showLabels = state.overlayMode === "postcode" || state.overlayMode === "municipality";
+        const showMunicipality = state.overlayMode === "municipality";
+
+        const labels = [];
+
+        frameData.placements.forEach((p, idx) => {
+          const color = colorForPlacement(p, idx);
+          const isSelected = hasSelection && p.placement_id === state.selectedPlacementId;
+          const isDimmed = hasSelection && !isSelected;
+
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", p.frame_svg_path || "");
+          path.setAttribute("class", "poly-path");
+          path.setAttribute("fill", color);
+          path.setAttribute("stroke", isSelected ? "#ffffff" : color);
+          path.setAttribute("fill-opacity", isSelected ? "0.42" : isDimmed ? "0.08" : "0.24");
+          path.setAttribute("stroke-opacity", isSelected ? "1" : isDimmed ? "0.22" : "0.92");
+          path.setAttribute("stroke-width", isSelected ? "3.2" : "1.8");
+          frag.appendChild(path);
+
+          if (!showLabels) return;
+
+          const text = document.createElementNS(ns, "text");
+          const padX = showMunicipality ? 56 : 40;
+          const padY = showMunicipality ? 18 : 12;
+          const lx = clamp(Number(p.tx_px) || 0, padX, Math.max(padX, state.width - padX));
+          const ly = clamp(Number(p.ty_px) || 0, padY, Math.max(padY, state.height - padY));
+          text.setAttribute("x", lx.toFixed(1));
+          text.setAttribute("y", ly.toFixed(1));
+          text.setAttribute("class", "poly-label");
+          text.setAttribute("fill", isSelected ? "#ffffff" : color);
+          text.setAttribute("opacity", isDimmed ? "0.24" : "1");
+
+          const subLabel = showMunicipality ? String(p.short_address || p.ward_name || "").trim() : "";
+          if (subLabel) {
+            const line1 = document.createElementNS(ns, "tspan");
+            line1.setAttribute("x", lx.toFixed(1));
+            line1.setAttribute("dy", "-0.35em");
+            line1.textContent = `〒${p.postal_code_fmt}`;
+            const line2 = document.createElementNS(ns, "tspan");
+            line2.setAttribute("x", lx.toFixed(1));
+            line2.setAttribute("dy", "1.18em");
+            line2.setAttribute("class", "poly-label-sub");
+            line2.textContent = subLabel;
+            text.appendChild(line1);
+            text.appendChild(line2);
+          } else {
+            text.textContent = `〒${p.postal_code_fmt}`;
+          }
+          labels.push(text);
+        });
+
+        labels.forEach((lbl) => frag.appendChild(lbl));
+        overlay.replaceChildren(frag);
+      }
+
+      function renderStatusPill(frameData, fallbackFrameIdx) {
+        if (!frameData) {
+          const sec = (fallbackFrameIdx / state.fps).toFixed(2);
+          statusPill.textContent = `#${fallbackFrameIdx} • ${sec}s • 読込中...`;
+          return;
+        }
+        const cutHtml = frameData.is_cut ? `<span class="cut-tag">CUT</span>` : "";
+        if (frameData.mode === "fixed_map") {
+          const litCount = frameData.lit_count ?? (frameData.placements ? frameData.placements.length : 0);
+          const totalPolys = frameData.total_polygons ?? state.summary?.unique_areas ?? 0;
+          statusPill.innerHTML =
+            `${cutHtml}#${frameData.frame_idx} • ${Number(frameData.pts_sec).toFixed(2)}s • 点灯 ${formatNum(litCount)}/${formatNum(totalPolys)}`;
+          return;
+        }
+        const fgLabel = frameData.fg_color === 255 ? "白前景" : "黒前景";
+        const iouStr = frameData.mean_iou !== null && frameData.mean_iou !== undefined
+          ? `IoU ${Number(frameData.mean_iou).toFixed(2)}`
+          : "IoU —";
+        const count = frameData.placements ? frameData.placements.length : 0;
+        statusPill.innerHTML =
+          `${cutHtml}#${frameData.frame_idx} • ${Number(frameData.pts_sec).toFixed(2)}s • ${fgLabel} • ${iouStr} • ${count}個`;
+      }
+
+      function renderPlacementCards(frameData) {
+        if (!frameData) return;
+        const isFixed = frameData.mode === "fixed_map";
+        const placements = frameData.placements || [];
+        tabFrameCount.textContent = isFixed
+          ? formatNum(frameData.lit_count ?? placements.length)
+          : String(placements.length);
+
+        if (placements.length === 0) {
+          const fgLabel = frameData.fg_color === 255 ? "白" : "黒";
+          const bfPct = (Number(frameData.black_fraction || 0) * 100).toFixed(1);
+          framePlacementsEl.innerHTML = `
+            <div class="empty-state">
+              <strong>${isFixed ? "点灯している郵便番号ポリゴンがありません" : "このフレームには郵便番号ポリゴンがありません"}</strong>
+              <div>単色フレーム（前景: ${fgLabel} / 黒ピクセル率: ${bfPct}%）のため${isFixed ? "点灯なし" : "配置なし"}。</div>
+            </div>
+          `;
+          return;
+        }
+
+        const bannerHtml = isFixed
+          ? `<div class="info-banner">点灯中の主な郵便番号エリア（上位25件を表示）</div>`
+          : "";
+
+        const html = placements.map((p, idx) => {
+          const color = colorForPlacement(p, idx);
+          const selected = !isFixed && state.selectedPlacementId === p.placement_id;
+          const iouNum = Number(p.iou);
+          const badgeHtml = isFixed
+            ? `<span class="iou-badge lit-badge">点灯エリア</span>`
+            : `<span class="iou-badge ${iouClass(iouNum)}">IoU ${iouNum.toFixed(3)}</span>`;
+          const metaHtml = isFixed
+            ? `<span class="meta-chip">面積 ${Number(p.area_km2).toFixed(3)} km²</span>`
+            : `
+              <span class="meta-chip">回転 ${Number(p.angle_deg).toFixed(1)}°</span>
+              <span class="meta-chip">実面積 ${Number(p.area_km2).toFixed(3)} km²</span>
+              <span class="meta-chip">Track #${p.track_id}</span>
+            `;
+
+          return `
+            <article class="placement-card ${selected ? "selected" : ""}" data-placement-id="${p.placement_id}"${isFixed ? ' style="cursor:default;"' : ""}>
+              <div class="card-top">
+                ${miniSvgHtml(p.svg_path, color)}
+                <div class="card-main">
+                  <div class="card-header-line">
+                    <span class="postcode">
+                      <span class="color-swatch" style="background:${color};"></span>
+                      〒${escapeHtml(p.postal_code_fmt)}
+                    </span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="address">${escapeHtml(p.full_address)}</div>
+                  <div class="meta-chips tabular">${metaHtml}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-sm js-open-area" data-area-id="${p.area_id}">登場フレーム一覧</button>
+                <a class="ext-link js-ext" href="${escapeHtml(p.google_maps_url)}" target="_blank" rel="noopener">Google Maps ↗</a>
+                <a class="ext-link js-ext" href="${escapeHtml(p.gsi_maps_url)}" target="_blank" rel="noopener">地理院地図 ↗</a>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        framePlacementsEl.innerHTML = bannerHtml + html;
+      }
+
+      async function loadAndRenderFrame(frameIdx) {
+        const runId = state.currentRunId;
+        const maxF = Math.max(0, state.totalFrames - 1);
+        const target = clamp(Math.round(frameIdx), 0, maxF);
+        state.currentFrame = target;
+
+        if (document.activeElement !== frameSlider) {
+          frameSlider.value = String(target);
+        }
+        if (document.activeElement !== jumpInput) {
+          jumpInput.value = String(target);
+        }
+        updateChartCursor(target);
+
+        const cached = cacheGet(runId, target);
+        if (cached) {
+          state.currentFrameData = cached;
+          renderStatusPill(cached, target);
+          renderOverlay(cached);
+          renderPlacementCards(cached);
+          prefetchNeighbors(target, runId);
+          return;
+        }
+
+        renderStatusPill(null, target);
+        try {
+          const data = await fetchFrame(target, runId);
+          if (state.currentFrame !== target || state.currentRunId !== runId) return;
+          if (
+            state.selectedPlacementId !== null &&
+            !data.placements.some((p) => p.placement_id === state.selectedPlacementId)
+          ) {
+            state.selectedPlacementId = null;
+          }
+          state.currentFrameData = data;
+          renderStatusPill(data, target);
+          renderOverlay(data);
+          renderPlacementCards(data);
+          prefetchNeighbors(target, runId);
+        } catch (err) {
+          if (state.currentFrame !== target || state.currentRunId !== runId) return;
+          statusPill.textContent = `#${target} • 読込エラー`;
+        }
+      }
+
+      function frameToTimeSec(frameIdx) {
+        const eps = 0.15 / state.fps;
+        const t = frameIdx / state.fps + eps;
+        if (Number.isFinite(player.duration) && player.duration > 0) {
+          return clamp(t, 0, Math.max(0, player.duration - 0.001));
+        }
+        return Math.max(0, t);
+      }
+
+      function timeSecToFrame(sec) {
+        const maxF = Math.max(0, state.totalFrames - 1);
+        return clamp(Math.round(sec * state.fps), 0, maxF);
+      }
+
+      function jumpToFrame(frameIdx, { pauseVideo = true } = {}) {
+        const maxF = Math.max(0, state.totalFrames - 1);
+        const target = clamp(Math.round(frameIdx), 0, maxF);
+        if (pauseVideo && !player.paused) {
+          player.pause();
+        }
+        state.selectedPlacementId = null;
+        player.currentTime = frameToTimeSec(target);
+        loadAndRenderFrame(target);
+      }
+
+      // Video frame sync via requestVideoFrameCallback + fallbacks
+      function scheduleRvfc() {
+        if (!("requestVideoFrameCallback" in HTMLVideoElement.prototype)) return;
+        if (state.rvfcHandle !== null) {
+          player.cancelVideoFrameCallback(state.rvfcHandle);
+        }
+        state.rvfcHandle = player.requestVideoFrameCallback((_now, metadata) => {
+          state.rvfcHandle = null;
+          const idx = timeSecToFrame(metadata.mediaTime);
+          if (idx !== state.currentFrame) {
+            loadAndRenderFrame(idx);
+          }
+          if (!player.paused && !player.ended) {
+            scheduleRvfc();
+          }
+        });
+      }
+
+      function updatePlayButton() {
+        btnPlayPause.textContent = player.paused ? "再生" : "一時停止";
+      }
+
+      player.addEventListener("play", () => {
+        updatePlayButton();
+        scheduleRvfc();
+      });
+
+      player.addEventListener("pause", () => {
+        updatePlayButton();
+        const idx = timeSecToFrame(player.currentTime);
+        loadAndRenderFrame(idx);
+      });
+
+      player.addEventListener("ended", () => {
+        updatePlayButton();
+      });
+
+      player.addEventListener("seeked", () => {
+        const idx = timeSecToFrame(player.currentTime);
+        if (idx !== state.currentFrame) {
+          loadAndRenderFrame(idx);
+        }
+      });
+
+      player.addEventListener("timeupdate", () => {
+        if ("requestVideoFrameCallback" in HTMLVideoElement.prototype && !player.paused) {
+          return;
+        }
+        const idx = timeSecToFrame(player.currentTime);
+        if (idx !== state.currentFrame) {
+          loadAndRenderFrame(idx);
+        }
+      });
+
+      // Seamlessly switch <video> URL preserving time and play/pause state
+      function setVideoUrl(targetSrc, { preserveTime = true } = {}) {
+        if (!targetSrc) return;
+        const currentAttr = player.getAttribute("src");
+        if (currentAttr === targetSrc) return;
+
+        const wasPlaying = !player.paused;
+        const savedTime = preserveTime ? (player.currentTime || 0) : 0;
+        const seq = ++state.switchSeq;
+
+        const onLoaded = () => {
+          if (seq !== state.switchSeq) return;
+          const targetTime = Number.isFinite(player.duration)
+            ? clamp(savedTime, 0, Math.max(0, player.duration - 0.001))
+            : savedTime;
+          if (preserveTime && Math.abs((player.currentTime || 0) - targetTime) > 0.005) {
+            const onSeeked = () => {
+              if (seq !== state.switchSeq) return;
+              if (wasPlaying) {
+                player.play().catch(() => {});
+              }
+            };
+            player.addEventListener("seeked", onSeeked, { once: true });
+            player.currentTime = targetTime;
+          } else if (wasPlaying) {
+            player.play().catch(() => {});
+          }
+        };
+
+        player.addEventListener("loadedmetadata", onLoaded, { once: true });
+        player.setAttribute("src", targetSrc);
+        player.load();
+      }
+
+      function switchVideoSource(mode) {
+        if (state.videoSource === mode) return;
+        state.videoSource = mode;
+        btnSrcRun.classList.toggle("active", mode === "run");
+        btnSrcSource.classList.toggle("active", mode === "source");
+
+        syncStageAndOverlay();
+        renderOverlay(state.currentFrameData);
+
+        const run = getActiveRun();
+        const targetSrc = mode === "source"
+          ? "/video/source.mp4"
+          : ((run && run.video_url) || "/video/phase1.mp4");
+        setVideoUrl(targetSrc, { preserveTime: true });
+      }
+
+      btnSrcRun.addEventListener("click", () => switchVideoSource("run"));
+      btnSrcSource.addEventListener("click", () => switchVideoSource("source"));
+
+      // Overlay Label Mode Selector
+      overlayModeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-overlay-mode]");
+        if (!btn || btn.disabled) return;
+        const mode = btn.dataset.overlayMode;
+        if (!mode || state.overlayMode === mode) return;
+        state.overlayMode = mode;
+        syncStageAndOverlay();
+        renderOverlay(state.currentFrameData);
+      });
+
+      // Stepper & Scrubber Controls
+      $("btn-step-m10").addEventListener("click", () => jumpToFrame(state.currentFrame - 10));
+      $("btn-step-m1").addEventListener("click", () => jumpToFrame(state.currentFrame - 1));
+      $("btn-step-p1").addEventListener("click", () => jumpToFrame(state.currentFrame + 1));
+      $("btn-step-p10").addEventListener("click", () => jumpToFrame(state.currentFrame + 10));
+
+      btnPlayPause.addEventListener("click", () => {
+        if (player.paused) {
+          player.play().catch(() => {});
+        } else {
+          player.pause();
+        }
+      });
+
+      frameSlider.addEventListener("input", () => {
+        const val = Number(frameSlider.value);
+        jumpToFrame(val, { pauseVideo: true });
+      });
+
+      $("jump-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = Number(jumpInput.value);
+        if (Number.isFinite(val)) {
+          jumpToFrame(val, { pauseVideo: true });
+        }
+      });
+
+      // Placement card tap highlight + drawer button
+      framePlacementsEl.addEventListener("click", (e) => {
+        if (e.target.closest(".js-ext")) return;
+
+        const areaBtn = e.target.closest(".js-open-area");
+        if (areaBtn) {
+          e.stopPropagation();
+          openAreaDrawer(Number(areaBtn.dataset.areaId));
+          return;
+        }
+
+        if (isFixedMapMode()) return;
+
+        const card = e.target.closest(".placement-card");
+        if (!card) return;
+        const pid = Number(card.dataset.placementId);
+        state.selectedPlacementId = state.selectedPlacementId === pid ? null : pid;
+        renderOverlay(state.currentFrameData);
+        renderPlacementCards(state.currentFrameData);
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b.dataset.tab === targetTab;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".tab-panel").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `panel-${targetTab}`);
+          });
+          if (targetTab === "search" && state.lastSearchQuery === null) {
+            runSearch(searchInput.value || "");
+          }
+        });
+      });
+
+      // Area Detail Drawer
+      async function openAreaDrawer(areaId) {
+        const runId = state.currentRunId;
+        const isFixed = isFixedMapMode();
+        const cacheKey = `${runId}:${areaId}`;
+
+        drawerTitle.textContent = "読み込み中...";
+        drawerSubtitle.textContent = "";
+        drawerBody.innerHTML = `<div class="empty-state">登場フレーム情報を取得しています...</div>`;
+        drawerBackdrop.classList.add("open");
+
+        try {
+          let detail = state.areaCache.get(cacheKey);
+          if (!detail) {
+            const res = await fetch(`/api/area/${areaId}?run=${encodeURIComponent(runId)}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            detail = await res.json();
+            state.areaCache.set(cacheKey, detail);
+          }
+          if (state.currentRunId !== runId) return;
+
+          drawerTitle.textContent = `〒${detail.postal_code_fmt}`;
+          drawerSubtitle.textContent = detail.full_address || "";
+
+          const ranges = detail.frame_ranges || [];
+          const chipsHtml = ranges.map(([start, end]) => {
+            const label = start === end ? `#${start}` : `#${start}..#${end}`;
+            return `<button type="button" class="frame-chip js-jump-chip" data-frame="${start}">${label}</button>`;
+          }).join("");
+
+          const countMeta = isFixed
+            ? `点灯 ${formatNum(detail.count)}f`
+            : `登場 ${formatNum(detail.count)}回`;
+          const scoreMeta = isFixed
+            ? `点灯率 ${((Number(detail.count) / Math.max(1, state.totalFrames)) * 100).toFixed(1)}%`
+            : `平均IoU ${Number(detail.avg_iou).toFixed(3)}`;
+
+          drawerBody.innerHTML = `
+            <div class="card-top">
+              ${miniSvgHtml(detail.svg_path, "#38bdf8")}
+              <div class="card-main">
+                <div class="meta-chips tabular" style="margin-top:0;">
+                  <span class="meta-chip">${countMeta}</span>
+                  <span class="meta-chip">${scoreMeta}</span>
+                  <span class="meta-chip">実面積 ${Number(detail.area_km2).toFixed(3)} km²</span>
+                </div>
+                <div class="card-actions" style="border-top:none; padding-top:6px; margin-top:4px;">
+                  <a class="ext-link" href="${escapeHtml(detail.google_maps_url)}" target="_blank" rel="noopener">Google Maps ↗</a>
+                  <a class="ext-link" href="${escapeHtml(detail.gsi_maps_url)}" target="_blank" rel="noopener">地理院地図 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="section-title" style="margin-top:14px;">
+              <span>${isFixed ? "点灯" : "登場"}フレーム区間（${ranges.length}区間・タップで移動）</span>
+            </div>
+            <div class="range-grid">${chipsHtml || "<span class='header-meta'>なし</span>"}</div>
+          `;
+        } catch (err) {
+          drawerBody.innerHTML = `<div class="empty-state"><strong>取得に失敗しました</strong></div>`;
+        }
+      }
+
+      drawerBody.addEventListener("click", (e) => {
+        const chip = e.target.closest(".js-jump-chip");
+        if (!chip) return;
+        const f = Number(chip.dataset.frame);
+        drawerBackdrop.classList.remove("open");
+        jumpToFrame(f, { pauseVideo: true });
+      });
+
+      $("btn-drawer-close").addEventListener("click", () => {
+        drawerBackdrop.classList.remove("open");
+      });
+
+      drawerBackdrop.addEventListener("click", (e) => {
+        if (e.target === drawerBackdrop) {
+          drawerBackdrop.classList.remove("open");
+        }
+      });
+
+      // Summary & Stats Tab
+      function renderKpis(s) {
+        const isFixed = s.mode === "fixed_map";
+        const items = isFixed
+          ? [
+              { label: "総フレーム", value: formatNum(s.total_frames) },
+              { label: "延べ点灯数", value: formatNum(s.total_placements) },
+              { label: "対象エリア数", value: formatNum(s.unique_areas) },
+              { label: "都道府県カバー", value: `${s.unique_prefectures}/47` },
+              { label: "平均点灯率", value: `${(Number(s.mean_iou) * 100).toFixed(1)}%` },
+              { label: "中央値点灯率", value: `${(Number(s.median_iou) * 100).toFixed(1)}%` },
+            ]
+          : [
+              { label: "総フレーム", value: formatNum(s.total_frames) },
+              { label: "総配置数", value: formatNum(s.total_placements) },
+              { label: "使用エリア数", value: formatNum(s.unique_areas) },
+              { label: "都道府県カバー", value: `${s.unique_prefectures}/47` },
+              { label: "平均IoU", value: Number(s.mean_iou).toFixed(4) },
+              { label: "中央値IoU", value: Number(s.median_iou).toFixed(4) },
+            ];
+        kpiGridEl.innerHTML = items.map((it) => `
+          <div class="kpi-card">
+            <div class="kpi-label">${it.label}</div>
+            <div class="kpi-value tabular">${it.value}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderIouTimeline(timeline, mode) {
+        state.timelineData = timeline || [];
+        const isFixed = mode === "fixed_map";
+        timelineTitleEl.textContent = isFixed ? "点灯郵便番号数の推移" : "IoU タイムライン";
+        chartReadoutEl.textContent = "—";
+
+        if (state.timelineData.length === 0) {
+          iouChartEl.innerHTML = "";
+          return;
+        }
+
+        const W = CHART_W;
+        const H = CHART_H;
+        const padL = CHART_PAD_L;
+        const padR = CHART_PAD_R;
+        const padT = CHART_PAD_T;
+        const padB = CHART_PAD_B;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxFrame = Math.max(1, state.totalFrames - 1);
+        const maxLit = isFixed
+          ? Math.max(1, ...state.timelineData.map((pt) => Number(pt.n_placements) || 0))
+          : 1;
+
+        const xForFrame = (f) => padL + (f / maxFrame) * plotW;
+        const yForRatio = (v) => padT + (1 - clamp(v, 0, 1)) * plotH;
+
+        let linePath = "";
+        let areaPath = "";
+        let inSeg = false;
+        let lastX = 0;
+
+        state.timelineData.forEach((pt) => {
+          const x = xForFrame(pt.frame_idx);
+          const val = isFixed ? pt.n_placements : pt.mean_iou;
+          if (val === null || val === undefined) {
+            if (inSeg) {
+              areaPath += `L${lastX.toFixed(1)},${(padT + plotH).toFixed(1)}Z`;
+              inSeg = false;
+            }
+            return;
+          }
+          const ratio = isFixed ? Number(val) / maxLit : Number(val);
+          const y = yForRatio(ratio);
+          if (!inSeg) {
+            linePath += `M${x.toFixed(1)},${y.toFixed(1)}`;
+            areaPath += `M${x.toFixed(1)},${(padT + plotH).toFixed(1)}L${x.toFixed(1)},${y.toFixed(1)}`;
+            inSeg = true;
+          } else {
+            linePath += `L${x.toFixed(1)},${y.toFixed(1)}`;
+            areaPath += `L${x.toFixed(1)},${y.toFixed(1)}`;
+          }
+          lastX = x;
+        });
+        if (inSeg) {
+          areaPath += `L${lastX.toFixed(1)},${(padT + plotH).toFixed(1)}Z`;
+        }
+
+        const totalSec = state.totalFrames / state.fps;
+        const y0 = (padT + plotH).toFixed(1);
+
+        let refLinesHtml = "";
+        if (isFixed) {
+          const y75 = yForRatio(0.75).toFixed(1);
+          const y50 = yForRatio(0.50).toFixed(1);
+          const y25 = yForRatio(0.25).toFixed(1);
+          refLinesHtml = `
+            <line x1="${padL}" y1="${y75}" x2="${W - padR}" y2="${y75}" stroke="rgba(56,189,248,0.22)" stroke-dasharray="4 4" />
+            <line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="rgba(255,255,255,0.10)" stroke-dasharray="4 4" />
+            <line x1="${padL}" y1="${y25}" x2="${W - padR}" y2="${y25}" stroke="rgba(255,255,255,0.06)" />
+            <line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="rgba(255,255,255,0.16)" />
+            <text x="4" y="${y75}" fill="#7dd3fc" font-size="9" dominant-baseline="middle">${formatNum(Math.round(maxLit * 0.75))}</text>
+            <text x="4" y="${y50}" fill="#9aa7bd" font-size="9" dominant-baseline="middle">${formatNum(Math.round(maxLit * 0.50))}</text>
+            <text x="4" y="${y25}" fill="#6f7c93" font-size="9" dominant-baseline="middle">${formatNum(Math.round(maxLit * 0.25))}</text>
+            <text x="4" y="${y0}" fill="#6f7c93" font-size="9" dominant-baseline="middle">0</text>
+          `;
+        } else {
+          const y85 = yForRatio(0.85).toFixed(1);
+          const y70 = yForRatio(0.70).toFixed(1);
+          const y50 = yForRatio(0.50).toFixed(1);
+          refLinesHtml = `
+            <line x1="${padL}" y1="${y85}" x2="${W - padR}" y2="${y85}" stroke="rgba(52,211,153,0.28)" stroke-dasharray="4 4" />
+            <line x1="${padL}" y1="${y70}" x2="${W - padR}" y2="${y70}" stroke="rgba(251,191,36,0.25)" stroke-dasharray="4 4" />
+            <line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="rgba(255,255,255,0.08)" />
+            <line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="rgba(255,255,255,0.16)" />
+            <text x="4" y="${y85}" fill="#6ee7b7" font-size="9" dominant-baseline="middle">0.85</text>
+            <text x="4" y="${y70}" fill="#fcd34d" font-size="9" dominant-baseline="middle">0.70</text>
+            <text x="4" y="${y50}" fill="#6f7c93" font-size="9" dominant-baseline="middle">0.50</text>
+            <text x="4" y="${y0}" fill="#6f7c93" font-size="9" dominant-baseline="middle">0.0</text>
+          `;
+        }
+
+        iouChartEl.innerHTML = `
+          <defs>
+            <linearGradient id="iouFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${refLinesHtml}
+          <text x="${padL}" y="${H - 7}" fill="#6f7c93" font-size="9">0s</text>
+          <text x="${padL + plotW * 0.5}" y="${H - 7}" fill="#6f7c93" font-size="9" text-anchor="middle">${Math.round(totalSec * 0.5)}s</text>
+          <text x="${W - padR}" y="${H - 7}" fill="#6f7c93" font-size="9" text-anchor="end">${Math.round(totalSec)}s</text>
+
+          <path d="${areaPath}" fill="url(#iouFill)"></path>
+          <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"></path>
+          <line id="chart-cursor" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85" />
+        `;
+        updateChartCursor(state.currentFrame);
+      }
+
+      // Bind timeline chart pointer events once
+      (() => {
+        const plotW = CHART_W - CHART_PAD_L - CHART_PAD_R;
+        const handlePointer = (clientX) => {
+          const timeline = state.timelineData;
+          if (!timeline || timeline.length === 0) return;
+          const rect = iouChartEl.getBoundingClientRect();
+          if (!rect.width) return;
+          const maxFrame = Math.max(1, state.totalFrames - 1);
+          const svgX = ((clientX - rect.left) / rect.width) * CHART_W;
+          const ratio = clamp((svgX - CHART_PAD_L) / plotW, 0, 1);
+          const targetFrame = Math.round(ratio * maxFrame);
+
+          let nearest = timeline[0];
+          let bestDist = Infinity;
+          for (let i = 0; i < timeline.length; i++) {
+            const d = Math.abs(timeline[i].frame_idx - targetFrame);
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = timeline[i];
+            }
+          }
+          const secStr = (targetFrame / state.fps).toFixed(1);
+          if (isFixedMapMode()) {
+            const lit = nearest ? formatNum(nearest.n_placements) : "0";
+            chartReadoutEl.textContent = `#${targetFrame} (${secStr}s) • 点灯 ${lit}個`;
+          } else {
+            const iouText = nearest && nearest.mean_iou !== null ? Number(nearest.mean_iou).toFixed(3) : "—";
+            chartReadoutEl.textContent = `#${targetFrame} (${secStr}s) • IoU ${iouText}`;
+          }
+          jumpToFrame(targetFrame, { pauseVideo: true });
+        };
+
+        let dragging = false;
+        iouChartEl.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          iouChartEl.setPointerCapture(e.pointerId);
+          handlePointer(e.clientX);
+        });
+        iouChartEl.addEventListener("pointermove", (e) => {
+          if (dragging) handlePointer(e.clientX);
+        });
+        iouChartEl.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+        iouChartEl.addEventListener("pointercancel", () => {
+          dragging = false;
+        });
+      })();
+
+      function updateChartCursor(frameIdx) {
+        const cursor = $("chart-cursor");
+        if (!cursor || !state.totalFrames) return;
+        const plotW = CHART_W - CHART_PAD_L - CHART_PAD_R;
+        const maxF = Math.max(1, state.totalFrames - 1);
+        const x = CHART_PAD_L + (clamp(frameIdx, 0, maxF) / maxF) * plotW;
+        cursor.setAttribute("x1", x.toFixed(1));
+        cursor.setAttribute("x2", x.toFixed(1));
+      }
+
+      function renderBestWorstList() {
+        if (!state.summary) return;
+        const best = state.summary.best_frames || [];
+        const worst = state.summary.worst_frames || [];
+        const hasBw = best.length > 0 || worst.length > 0;
+
+        bwSectionHeaderEl.style.display = hasBw ? "" : "none";
+        bwListEl.style.display = hasBw ? "" : "none";
+        if (!hasBw) {
+          bwListEl.innerHTML = "";
+          return;
+        }
+
+        const list = state.bwMode === "best" ? best : worst;
+        bwListEl.innerHTML = list.map((f, idx) => `
+          <div class="rank-item js-jump-frame" data-frame="${f.frame_idx}">
+            <div class="rank-num tabular">${idx + 1}</div>
+            <div class="rank-body">
+              <div class="card-header-line">
+                <span class="postcode tabular">#${f.frame_idx} <span style="color:var(--text-muted); font-size:13px;">(${Number(f.pts_sec).toFixed(2)}s)</span></span>
+                <span class="iou-badge ${iouClass(f.mean_iou)}">IoU ${Number(f.mean_iou).toFixed(4)}</span>
+              </div>
+              <div class="rank-sub tabular">
+                <span>${f.n_placements}個</span>
+                <span>代表: 〒${escapeHtml(f.top_postcode)} ${escapeHtml(f.top_address)}</span>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      $("btn-bw-best").addEventListener("click", () => {
+        state.bwMode = "best";
+        $("btn-bw-best").classList.add("active");
+        $("btn-bw-worst").classList.remove("active");
+        renderBestWorstList();
+      });
+
+      $("btn-bw-worst").addEventListener("click", () => {
+        state.bwMode = "worst";
+        $("btn-bw-worst").classList.add("active");
+        $("btn-bw-best").classList.remove("active");
+        renderBestWorstList();
+      });
+
+      function renderTopAreas(topAreas, mode) {
+        const isFixed = mode === "fixed_map";
+        topAreasListEl.innerHTML = (topAreas || []).map((a, idx) => {
+          const badgeHtml = isFixed
+            ? `<span class="iou-badge lit-badge">点灯率 ${((Number(a.count) / Math.max(1, state.totalFrames)) * 100).toFixed(1)}%</span>`
+            : `<span class="iou-badge ${iouClass(a.avg_iou)}">平均IoU ${Number(a.avg_iou).toFixed(3)}</span>`;
+          const countLabel = isFixed ? `${formatNum(a.count)}f点灯` : `${formatNum(a.count)}回登場`;
+          return `
+            <div class="rank-item js-jump-frame" data-frame="${a.first_frame}">
+              <div class="rank-num tabular">${idx + 1}</div>
+              ${miniSvgHtml(a.svg_path, PALETTE[idx % PALETTE.length])}
+              <div class="rank-body">
+                <div class="card-header-line">
+                  <span class="postcode">〒${escapeHtml(a.postal_code_fmt)}</span>
+                  ${badgeHtml}
+                </div>
+                <div class="address">${escapeHtml(a.full_address)}</div>
+                <div class="rank-sub tabular">
+                  <span>${countLabel}</span>
+                  <span>初出 #${a.first_frame}</span>
+                  <button type="button" class="frame-chip js-open-area-inline" data-area-id="${a.area_id}" style="min-height:24px; padding:1px 7px;">範囲一覧</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderPrefectures(prefs, mode, uniquePrefCount) {
+        const isFixed = mode === "fixed_map";
+        const countLabel = isFixed ? "f" : "回";
+        prefTitleEl.textContent = uniquePrefCount === 47
+          ? "都道府県別ランキング（全47都道府県）"
+          : `都道府県別ランキング（${uniquePrefCount || (prefs ? prefs.length : 0)}都道府県）`;
+
+        const maxCount = Math.max(1, ...(prefs || []).map((p) => p.count));
+        prefListEl.innerHTML = (prefs || []).map((p, idx) => {
+          const pct = (p.count / maxCount) * 100;
+          return `
+            <div class="pref-row js-pref-search" data-pref="${escapeHtml(p.pref_name)}">
+              <div class="pref-top tabular">
+                <span><strong>${idx + 1}. ${escapeHtml(p.pref_name)}</strong></span>
+                <span style="color:var(--text-muted);">${formatNum(p.count)}${countLabel} • ${formatNum(p.unique_areas)}エリア</span>
+              </div>
+              <div class="pref-bar-track">
+                <div class="pref-bar-fill" style="width:${pct.toFixed(1)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Delegated clicks on Stats tab
+      $("panel-stats").addEventListener("click", (e) => {
+        const areaBtn = e.target.closest(".js-open-area-inline");
+        if (areaBtn) {
+          e.stopPropagation();
+          openAreaDrawer(Number(areaBtn.dataset.areaId));
+          return;
+        }
+        const jumpEl = e.target.closest(".js-jump-frame");
+        if (jumpEl) {
+          jumpToFrame(Number(jumpEl.dataset.frame), { pauseVideo: true });
+          return;
+        }
+        const prefEl = e.target.closest(".js-pref-search");
+        if (prefEl) {
+          const q = prefEl.dataset.pref || "";
+          searchInput.value = q;
+          document.querySelector('.tab-btn[data-tab="search"]').click();
+          runSearch(q);
+        }
+      });
+
+      // Search Tab
+      async function runSearch(query) {
+        const runId = state.currentRunId;
+        const isFixed = isFixedMapMode();
+        const q = query.trim();
+        state.lastSearchQuery = q;
+        searchStatusEl.textContent = "検索中...";
+        try {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=50&run=${encodeURIComponent(runId)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (state.currentRunId !== runId) return;
+
+          const results = data.results || [];
+          searchStatusEl.textContent = q
+            ? `「${q}」の検索結果: ${results.length}件`
+            : `${isFixed ? "点灯フレーム数" : "登場回数"}順 Top ${results.length}件`;
+
+          if (results.length === 0) {
+            searchResultsEl.innerHTML = `
+              <div class="empty-state">
+                <strong>該当する郵便番号・地名が見つかりません</strong>
+                <div>別のキーワードや郵便番号（例: 渋谷、札幌、864-0013）でお試しください。</div>
+              </div>
+            `;
+            return;
+          }
+
+          searchResultsEl.innerHTML = results.map((r, idx) => {
+            const color = PALETTE[idx % PALETTE.length];
+            const chips = (r.sample_frames || []).slice(0, 10).map((f) =>
+              `<button type="button" class="frame-chip js-jump-frame" data-frame="${f}">#${f}</button>`
+            ).join("");
+            const extraCount = (r.total_unique_frames || 0) - Math.min(10, (r.sample_frames || []).length);
+            const moreBtn = extraCount > 0
+              ? `<button type="button" class="frame-chip js-open-area" data-area-id="${r.area_id}">+他 ${extraCount}フレーム</button>`
+              : "";
+            const badgeHtml = isFixed
+              ? `<span class="iou-badge lit-badge">点灯率 ${((Number(r.count) / Math.max(1, state.totalFrames)) * 100).toFixed(1)}%</span>`
+              : `<span class="iou-badge ${iouClass(r.avg_iou)}">平均IoU ${Number(r.avg_iou).toFixed(3)}</span>`;
+            const countLabel = isFixed ? `${formatNum(r.count)}f点灯` : `${formatNum(r.count)}回登場`;
+
+            return `
+              <article class="placement-card" style="cursor:default;">
+                <div class="card-top">
+                  ${miniSvgHtml(r.svg_path, color)}
+                  <div class="card-main">
+                    <div class="card-header-line">
+                      <span class="postcode">〒${escapeHtml(r.postal_code_fmt)}</span>
+                      ${badgeHtml}
+                    </div>
+                    <div class="address">${escapeHtml(r.full_address)}</div>
+                    <div class="meta-chips tabular">
+                      <span class="meta-chip">${countLabel}</span>
+                      <span class="meta-chip">初出 #${r.first_frame}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="frame-chips">${chips}${moreBtn}</div>
+                <div class="card-actions">
+                  <button type="button" class="btn btn-sm js-open-area" data-area-id="${r.area_id}">登場フレーム一覧</button>
+                  <a class="ext-link" href="${escapeHtml(r.google_maps_url)}" target="_blank" rel="noopener">Google Maps ↗</a>
+                  <a class="ext-link" href="${escapeHtml(r.gsi_maps_url)}" target="_blank" rel="noopener">地理院地図 ↗</a>
+                </div>
+              </article>
+            `;
+          }).join("");
+        } catch (err) {
+          if (state.currentRunId !== runId) return;
+          searchStatusEl.textContent = "検索エラーが発生しました";
+        }
+      }
+
+      searchInput.addEventListener("input", () => {
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(() => runSearch(searchInput.value), 250);
+      });
+
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(state.searchTimer);
+          runSearch(searchInput.value);
+        }
+      });
+
+      $("btn-search-go").addEventListener("click", () => {
+        clearTimeout(state.searchTimer);
+        runSearch(searchInput.value);
+      });
+
+      $("btn-search-clear").addEventListener("click", () => {
+        searchInput.value = "";
+        runSearch("");
+        searchInput.focus();
+      });
+
+      $("preset-chips").addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        const q = btn.dataset.q || "";
+        searchInput.value = q;
+        runSearch(q);
+      });
+
+      searchResultsEl.addEventListener("click", (e) => {
+        const jumpEl = e.target.closest(".js-jump-frame");
+        if (jumpEl) {
+          jumpToFrame(Number(jumpEl.dataset.frame), { pauseVideo: true });
+          return;
+        }
+        const areaBtn = e.target.closest(".js-open-area");
+        if (areaBtn) {
+          openAreaDrawer(Number(areaBtn.dataset.areaId));
+        }
+      });
+
+      // Keyboard shortcuts on desktop (ArrowLeft / ArrowRight / Space)
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToFrame(state.currentFrame - (e.shiftKey ? 10 : 1));
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToFrame(state.currentFrame + (e.shiftKey ? 10 : 1));
+        } else if (e.key === " ") {
+          e.preventDefault();
+          btnPlayPause.click();
+        } else if (e.key === "Escape") {
+          drawerBackdrop.classList.remove("open");
+        }
+      });
+
+      function renderRunBar() {
+        runBar.innerHTML = state.runs.map((run) => {
+          const active = run.id === state.currentRunId;
+          return `
+            <button
+              type="button"
+              class="run-pill ${active ? "active" : ""}"
+              role="tab"
+              aria-selected="${active}"
+              data-run-id="${escapeHtml(run.id)}"
+            >${escapeHtml(run.label)}</button>
+          `;
+        }).join("");
+      }
+
+      runBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-run-id]");
+        if (!btn) return;
+        const targetId = btn.dataset.runId;
+        if (!targetId) return;
+        if (targetId === state.currentRunId && state.videoSource === "source") {
+          switchVideoSource("run");
+          return;
+        }
+        if (targetId !== state.currentRunId) {
+          selectRun(targetId, { preserveTime: true });
+        }
+      });
+
+      async function selectRun(runId, { preserveTime = true } = {}) {
+        state.currentRunId = runId;
+        state.selectedPlacementId = null;
+        state.lastSearchQuery = null;
+        state.videoSource = "run";
+        drawerBackdrop.classList.remove("open");
+
+        renderRunBar();
+        btnSrcRun.classList.add("active");
+        btnSrcSource.classList.remove("active");
+        syncStageAndOverlay();
+
+        const run = getActiveRun();
+        btnSrcRun.title = (run && run.label) || "出力動画";
+
+        const savedTime = preserveTime ? (player.currentTime || 0) : 0;
+        const seq = ++state.runSwitchSeq;
+
+        setVideoUrl((run && run.video_url) || `/video/${encodeURIComponent(runId)}.mp4`, { preserveTime });
+
+        try {
+          headerMeta.textContent = "読み込み中...";
+          const res = await fetch(`/api/summary?run=${encodeURIComponent(runId)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const s = await res.json();
+          if (seq !== state.runSwitchSeq) return;
+
+          state.summary = s;
+          state.fps = Number(s.fps) || 30;
+          state.totalFrames = Number(s.total_frames) || 0;
+          state.width = Number(s.width) || 480;
+          state.height = Number(s.height) || 360;
+
+          syncStageAndOverlay();
+          const maxF = Math.max(0, state.totalFrames - 1);
+          frameSlider.max = String(maxF);
+          jumpInput.max = String(maxF);
+          headerMeta.textContent = `${formatNum(s.total_frames)}f • ${formatNum(s.unique_areas)}エリア`;
+
+          renderKpis(s);
+          renderIouTimeline(s.iou_timeline, s.mode);
+          renderBestWorstList();
+          renderTopAreas(s.top_areas, s.mode);
+          renderPrefectures(s.prefecture_counts, s.mode, s.unique_prefectures);
+
+          const targetFrame = preserveTime ? timeSecToFrame(savedTime) : 0;
+          await loadAndRenderFrame(targetFrame);
+
+          const searchTabBtn = document.querySelector('.tab-btn[data-tab="search"]');
+          if (searchTabBtn && searchTabBtn.classList.contains("active")) {
+            runSearch(searchInput.value || "");
+          }
+        } catch (err) {
+          if (seq !== state.runSwitchSeq) return;
+          headerMeta.textContent = "サマリー読込エラー";
+          framePlacementsEl.innerHTML = `
+            <div class="empty-state">
+              <strong>APIの読み込みに失敗しました</strong>
+              <div>サーバーが起動しているか確認してください。</div>
+            </div>
+          `;
+        }
+      }
+
+      // Bootstrap App
+      async function init() {
+        try {
+          let runsPayload = null;
+          try {
+            const runsRes = await fetch("/api/runs");
+            if (runsRes.ok) {
+              runsPayload = await runsRes.json();
+            }
+          } catch (_err) {
+            runsPayload = null;
+          }
+
+          const runs = (runsPayload && Array.isArray(runsPayload.runs) && runsPayload.runs.length > 0)
+            ? runsPayload.runs
+            : [{
+                id: "phase1",
+                label: "マルチポリゴン (Phase 1)",
+                mode: "multi",
+                video_url: "/video/phase1.mp4",
+                video_aspect: "4:3",
+                overlay_viewbox: "0 0 480 360",
+                supports_overlay: true,
+              }];
+          state.runs = runs;
+          const defaultRun = (runsPayload && runsPayload.default_run) || runs[0].id;
+          await selectRun(defaultRun, { preserveTime: false });
+        } catch (err) {
+          headerMeta.textContent = "サマリー読込エラー";
+          framePlacementsEl.innerHTML = `
+            <div class="empty-state">
+              <strong>APIの読み込みに失敗しました</strong>
+              <div>サーバーが起動しているか確認してください。</div>
+            </div>
+          `;
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

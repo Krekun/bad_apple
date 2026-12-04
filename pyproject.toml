@@ -1,0 +1,44 @@
+[project]
+name = "bad-apple-postal"
+version = "0.1.0"
+description = "Recreate Bad Apple!! shadow-art video using Japanese postal code polygons"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.2.0",
+    "fastapi>=0.165.1",
+    "numpy>=2.0.0",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=11.0.0",
+    "pyarrow>=18.0.0",
+    "shapely>=2.0.0",
+    "tqdm>=4.66.0",
+    "uvicorn>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+    "ty>=0.0.1a7",
+]
+
+[project.scripts]
+bad-apple-postal = "bad_apple_postal.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bad_apple_postal"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

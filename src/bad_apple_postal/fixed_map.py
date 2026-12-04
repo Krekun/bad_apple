@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import colorsys
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,6 +37,9 @@ from bad_apple_postal.renderer import mux_audio_to_mp4
 
 TOKYO_BBOX_LONLAT = (139.25, 35.40, 140.15, 35.95)
 TOKYO_CENTER_LONLAT = (139.70, 35.675)
+
+TOKYO_BAY_BBOX_LONLAT = (139.52, 35.50, 139.96, 35.77)
+TOKYO_BAY_CENTER_LONLAT = (139.74, 35.635)
 
 TOKYO_AREAS_SCHEMA = pa.schema(
     [
@@ -430,3 +435,220 @@ def render_fixed_map_hud_video(
     audio_src = audio_source or Path(run_meta["source_video"])
     start_pts = float(frames_rows[0]["pts_sec"]) if frames_rows else 0.0
     return mux_audio_to_mp4(temp_video, output_mp4, audio_src, start_pts=start_pts)
+
+
+def municipality_neon_palette(municipality_codes: list[str]) -> np.ndarray:
+    """Return deterministic vibrant BGR uint8 neon colors per municipality_code."""
+    uniq = sorted(set(municipality_codes))
+    # Spread hues across golden ratio steps seeded per municipality for crisp neighbor contrast
+    muni_color: dict[str, tuple[int, int, int]] = {}
+    for idx, code in enumerate(uniq):
+        digest = hashlib.sha256(code.encode("utf-8")).digest()
+        hue = ((idx * 0.61803398875) + (digest[0] / 255.0) * 0.15) % 1.0
+        sat = 0.78 + 0.18 * (digest[1] / 255.0)
+        val = 1.0
+        r, g, b = colorsys.hsv_to_rgb(hue, sat, val)
+        muni_color[code] = (int(round(b * 255)), int(round(g * 255)), int(round(r * 255)))
+    return np.array([muni_color[c] for c in municipality_codes], dtype=np.uint8)
+
+
+def render_fixed_map_aerial_neon_video(
+    run_dir: Path,
+    output_mp4: Path,
+    lookup_db: Path,
+    minimap_png: Path | None = None,
+    aerial_bg_png: Path | None = None,
+    audio_source: Path | None = None,
+) -> Path:
+    """Render 1280x720 MP4 with dimmed GSI aerial photo + neon municipality lit polygons."""
+    run_meta = read_run_json(run_dir / "run.json")
+    fps = float(run_meta["fps"])
+    region_title = str(run_meta.get("region_title", "東京ベイ 航空写真ネオン"))
+    bbox = tuple(float(v) for v in run_meta["bbox_lonlat"])
+    assert len(bbox) == 4
+
+    bg_path = aerial_bg_png or (run_dir / "aerial_bg_960x720.png")
+    aerial_bgr = cv2.imread(str(bg_path), cv2.IMREAD_COLOR)
+    if aerial_bgr is None or aerial_bgr.shape[:2] != (720, 960):
+        raise RuntimeError(f"Invalid or missing aerial background image: {bg_path}")
+
+    areas_tbl = pq.read_table(
+        run_dir / "areas_tokyo.parquet",
+        columns=["local_idx", "area_id", "municipality_code"],
+    ).to_pydict()
+    n_poly = len(areas_tbl["area_id"])
+    area_ids_by_local = np.array(areas_tbl["area_id"], dtype=np.int32)
+    palette = municipality_neon_palette([str(c) for c in areas_tbl["municipality_code"]])
+
+    frames_rows = read_frames_parquet(run_dir / "frames.parquet").to_pylist()
+    lit_bits = np.load(run_dir / "lit_bits.npy")
+    label_720 = np.load(run_dir / "label_grid_720.npy")
+
+    diff_h = np.zeros_like(label_720, dtype=bool)
+    diff_v = np.zeros_like(label_720, dtype=bool)
+    diff_h[:, :-1] = (label_720[:, :-1] != label_720[:, 1:]) & (label_720[:, :-1] >= 0)
+    diff_v[:-1, :] = (label_720[:-1, :] != label_720[1:, :]) & (label_720[:-1, :] >= 0)
+    border_720 = diff_h | diff_v
+    land_720 = label_720 >= 0
+
+    # Precompute static dimmed background & neon-blended lit canvas once before frame loop
+    aerial_f = aerial_bgr.astype(np.float32)
+    bg_dim = np.clip(aerial_f * 0.48, 0, 255).astype(np.uint8)
+    unlit_border_mask = border_720 & land_720
+    bg_dim[unlit_border_mask] = np.clip(
+        bg_dim[unlit_border_mask].astype(np.float32) * 0.75
+        + np.array([90.0, 75.0, 55.0], dtype=np.float32) * 0.25,
+        0,
+        255,
+    ).astype(np.uint8)
+
+    neon_lut = np.zeros((n_poly + 1, 3), dtype=np.float32)
+    neon_lut[1:] = palette.astype(np.float32)
+    poly_neon_map = neon_lut[label_720 + 1]
+    lit_full_bgr = np.clip(0.42 * aerial_f + 0.58 * poly_neon_map, 0, 255).astype(np.uint8)
+    lit_border_bgr = np.clip(0.45 * poly_neon_map + 0.55 * 255.0, 0, 255).astype(np.uint8)
+
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if ffmpeg_bin is None:
+        raise RuntimeError("ffmpeg executable not found in PATH")
+
+    lookup = PostalLookup(lookup_db)
+    hud = HudComposer(lookup=lookup, minimap_png=minimap_png, panel_width=320, height=720)
+
+    temp_video = output_mp4.with_suffix(".video_only.mp4")
+    ffmpeg_log = output_mp4.with_suffix(".ffmpeg.log")
+    cmd = [
+        ffmpeg_bin,
+        "-y",
+        "-loglevel",
+        "warning",
+        "-f",
+        "rawvideo",
+        "-vcodec",
+        "rawvideo",
+        "-pix_fmt",
+        "bgr24",
+        "-s",
+        "1280x720",
+        "-r",
+        f"{fps:.6f}",
+        "-i",
+        "-",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        "-preset",
+        "medium",
+        str(temp_video),
+    ]
+
+    lit_lut = np.zeros(n_poly + 1, dtype=bool)
+    total_frames = len(frames_rows)
+    try:
+        with ffmpeg_log.open("wb") as log_f:
+            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=log_f)
+            assert proc.stdin is not None
+            try:
+                for frow in tqdm(frames_rows, desc="Rendering Tokyo aerial neon"):
+                    fidx = int(frow["frame_idx"])
+                    pts_sec = float(frow["pts_sec"])
+                    lit = np.unpackbits(lit_bits[fidx])[:n_poly].astype(bool)
+                    lit_lut[1:] = lit
+                    lit_mask = lit_lut[label_720 + 1]
+
+                    main_bgr = np.where(lit_mask[:, :, None], lit_full_bgr, bg_dim)
+                    lit_b = border_720 & lit_mask
+                    main_bgr[lit_b] = lit_border_bgr[lit_b]
+
+                    lit_indices = np.nonzero(lit)[0]
+                    sample_aids = [int(area_ids_by_local[idx]) for idx in lit_indices[:6]]
+
+                    frame_bgr = hud.compose_fixed_map_frame(
+                        main_bgr=main_bgr,
+                        frame_idx=fidx,
+                        pts_sec=pts_sec,
+                        total_frames=total_frames,
+                        region_title=region_title,
+                        lit_count=len(lit_indices),
+                        total_count=n_poly,
+                        sample_area_ids=sample_aids,
+                        region_bbox_lonlat=(bbox[0], bbox[1], bbox[2], bbox[3]),
+                        footer_note="出典：国土地理院（シームレス写真）",
+                    )
+                    proc.stdin.write(frame_bgr.tobytes())
+
+                proc.stdin.close()
+                ret = proc.wait()
+                if ret != 0:
+                    err_txt = ffmpeg_log.read_text(encoding="utf-8", errors="replace")
+                    raise RuntimeError(f"ffmpeg aerial render failed ({ret}): {err_txt}")
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+        ffmpeg_log.unlink(missing_ok=True)
+    finally:
+        lookup.close()
+
+    audio_src = audio_source or Path(run_meta["source_video"])
+    start_pts = float(frames_rows[0]["pts_sec"]) if frames_rows else 0.0
+    return mux_audio_to_mp4(temp_video, output_mp4, audio_src, start_pts=start_pts)
+
+
+def build_and_render_tokyo_aerial_neon(
+    areas_parquet: Path,
+    video_path: Path,
+    lookup_db: Path,
+    minimap_png: Path,
+    tiles_cache_dir: Path,
+    out_run_dir: Path,
+    out_mp4: Path,
+    zoom: int = 13,
+) -> Path:
+    """Build Tokyo Bay fixed-map manifest, fetch GSI aerial mosaic, and render neon MP4."""
+    from bad_apple_postal.aerial import build_aerial_background
+
+    build_and_render_tokyo_fixed_map(
+        areas_parquet=areas_parquet,
+        video_path=video_path,
+        lookup_db=lookup_db,
+        minimap_png=minimap_png,
+        out_run_dir=out_run_dir,
+        out_mp4=out_mp4,
+        bbox_lonlat=TOKYO_BAY_BBOX_LONLAT,
+        center_lonlat=TOKYO_BAY_CENTER_LONLAT,
+        render_video=False,
+    )
+
+    run_meta = read_run_json(out_run_dir / "run.json")
+    run_meta["region_title"] = "東京ベイ 航空写真ネオン"
+    run_meta["aerial_zoom"] = zoom
+    run_meta["aerial_layer"] = "seamlessphoto"
+    write_run_json(out_run_dir / "run.json", run_meta)
+
+    mat_360 = np.array(run_meta["mat_360"], dtype=np.float64)
+    mat_720 = scale_similarity_matrix(mat_360, 2.0)
+    aerial_bgr = build_aerial_background(
+        mat_out=mat_720,
+        center_lonlat=TOKYO_BAY_CENTER_LONLAT,
+        width=960,
+        height=720,
+        cache_dir=tiles_cache_dir,
+        zoom=zoom,
+    )
+    bg_path = out_run_dir / "aerial_bg_960x720.png"
+    cv2.imwrite(str(bg_path), aerial_bgr)
+
+    render_fixed_map_aerial_neon_video(
+        run_dir=out_run_dir,
+        output_mp4=out_mp4,
+        lookup_db=lookup_db,
+        minimap_png=minimap_png,
+        aerial_bg_png=bg_path,
+        audio_source=video_path,
+    )
+    return out_run_dir

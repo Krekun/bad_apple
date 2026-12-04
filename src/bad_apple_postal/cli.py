@@ -10,7 +10,10 @@ from typing import Any
 
 from tqdm import tqdm
 
-from bad_apple_postal.fixed_map import build_and_render_tokyo_fixed_map
+from bad_apple_postal.fixed_map import (
+    build_and_render_tokyo_aerial_neon,
+    build_and_render_tokyo_fixed_map,
+)
 from bad_apple_postal.frames import get_video_info, iter_video_frames
 from bad_apple_postal.hud import build_japan_minimap
 from bad_apple_postal.indexer import build_index
@@ -235,6 +238,22 @@ def _cmd_build_phase2_tokyo(args: argparse.Namespace) -> None:
     print(f"Built Phase 2 Tokyo fixed-map at {out_dir} in {dt:.1f}s")
 
 
+def _cmd_build_phase2_aerial(args: argparse.Namespace) -> None:
+    t0 = time.perf_counter()
+    out_dir = build_and_render_tokyo_aerial_neon(
+        areas_parquet=args.areas,
+        video_path=args.video,
+        lookup_db=args.lookup,
+        minimap_png=args.minimap,
+        tiles_cache_dir=args.tiles_cache,
+        out_run_dir=args.out_run,
+        out_mp4=args.out_video,
+        zoom=args.zoom,
+    )
+    dt = time.perf_counter() - t0
+    print(f"Built Phase 2 Tokyo aerial neon at {out_dir} in {dt:.1f}s")
+
+
 def _cmd_serve(args: argparse.Namespace) -> None:
     import uvicorn
 
@@ -319,6 +338,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_p2.add_argument("--out-video", type=Path, default=Path("output/phase2_tokyo_bw_hud.mp4"))
     p_p2.add_argument("--no-render", action="store_true")
     p_p2.set_defaults(func=_cmd_build_phase2_tokyo)
+
+    p_aer = sub.add_parser(
+        "build-phase2-aerial",
+        help="Build Tokyo Bay GSI aerial photo + neon municipality fixed-map video",
+    )
+    p_aer.add_argument("--areas", type=Path, default=DEFAULT_INDEX_DIR / "areas.parquet")
+    p_aer.add_argument("--video", type=Path, default=DEFAULT_VIDEO)
+    p_aer.add_argument("--lookup", type=Path, default=DEFAULT_LOOKUP_DB)
+    p_aer.add_argument("--minimap", type=Path, default=DEFAULT_MINIMAP_PNG)
+    p_aer.add_argument("--tiles-cache", type=Path, default=Path("artifacts/tiles"))
+    p_aer.add_argument("--zoom", type=int, default=13)
+    p_aer.add_argument("--out-run", type=Path, default=Path("artifacts/runs/phase2_tokyo_aerial"))
+    p_aer.add_argument(
+        "--out-video", type=Path, default=Path("output/phase2_tokyo_aerial_neon.mp4")
+    )
+    p_aer.set_defaults(func=_cmd_build_phase2_aerial)
 
     p_srv = sub.add_parser("serve", help="Start interactive web inspector for all runs")
     p_srv.add_argument("--run", type=Path, default=DEFAULT_RUN_DIR)

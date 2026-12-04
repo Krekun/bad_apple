@@ -330,6 +330,7 @@ class HudComposer:
         total_count: int,
         sample_area_ids: list[int],
         region_bbox_lonlat: tuple[float, float, float, float],
+        footer_note: str = "固定地図モード（実在位置のまま明滅）",
     ) -> np.ndarray:
         """Compose 1280x720 frame for Phase 2 fixed-map postcode-highlighting mode."""
         panel, draw = self._new_panel()
@@ -403,7 +404,7 @@ class HudComposer:
         draw.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(255, 92, 108))
         draw.text(
             (18, self.height - 26),
-            "固定地図モード（実在位置のまま明滅）",
+            footer_note,
             fill=(102, 118, 142),
             font=self.f_small,
         )

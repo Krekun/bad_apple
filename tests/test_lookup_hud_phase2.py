@@ -10,11 +10,13 @@ import pyarrow.parquet as pq
 import shapely
 from shapely.geometry import box
 
+from bad_apple_postal.aerial import lonlat_to_tile_xy
 from bad_apple_postal.fixed_map import (
     TOKYO_BBOX_LONLAT,
     TOKYO_CENTER_LONLAT,
     aggregate_polygon_brightness,
     compute_fixed_map_matrix,
+    municipality_neon_palette,
 )
 from bad_apple_postal.hud import HudComposer
 from bad_apple_postal.manifest import AREAS_SCHEMA
@@ -246,3 +248,18 @@ def test_fixed_map_matrix_and_brightness_aggregation() -> None:
         gray, label_grid, px_counts, fallback_dark, threshold=128.0
     )
     assert np.array_equal(lit_dark, np.array([True, False, False]))
+
+
+def test_aerial_tile_coords_and_municipality_neon_palette() -> None:
+    """Verify Web Mercator tile coordinates at Tokyo Station and deterministic neon palette."""
+    tx, ty = lonlat_to_tile_xy(139.7671, 35.6812, zoom=13)
+    # At zoom 13 (8192 tiles), Tokyo Station sits around x~7276, y~3226
+    assert 7270.0 <= tx <= 7285.0
+    assert 3220.0 <= ty <= 3235.0
+
+    palette = municipality_neon_palette(["13101", "13113", "13101", "14103"])
+    assert palette.shape == (4, 3)
+    assert palette.dtype == np.uint8
+    assert np.array_equal(palette[0], palette[2])
+    assert not np.array_equal(palette[0], palette[1])
+    assert int(palette.max(axis=1).min()) >= 200

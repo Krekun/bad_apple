@@ -433,25 +433,28 @@
 
     .tab-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
-      padding: 8px 10px;
+      padding: 8px 8px;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
 
     .tab-btn {
       min-height: 40px;
+      min-width: 0;
+      padding: 0 4px;
       border: 1px solid transparent;
       border-radius: var(--radius-md);
       background: transparent;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
 
@@ -464,10 +467,33 @@
 
     .tab-count {
       font-size: 11px;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       color: #bae6fd;
+    }
+
+    @media (max-width: 400px) {
+      .tab-btn {
+        font-size: 12px;
+        gap: 3px;
+        padding: 0 2px;
+      }
+      .tab-count {
+        font-size: 10px;
+        padding: 1px 4px;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .tab-nav {
+        padding: 8px 10px;
+      }
+      .tab-btn {
+        font-size: 14px;
+        padding: 0 8px;
+        gap: 6px;
+      }
     }
 
     .tab-panel {
@@ -972,6 +998,314 @@
       margin-top: 12px;
     }
 
+    /* Guide / How-it-works Tab */
+    .guide-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 2px 2px;
+    }
+
+    .guide-heading {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(92, 214, 255, 0.14);
+      border: 1px solid rgba(92, 214, 255, 0.35);
+      color: #5cd6ff;
+    }
+
+    .guide-card {
+      background: #151c28;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .guide-card--cyan {
+      border-color: rgba(92, 214, 255, 0.25);
+      box-shadow: inset 3px 0 0 #5cd6ff;
+    }
+
+    .guide-card--amber {
+      border-color: rgba(255, 196, 108, 0.25);
+      box-shadow: inset 3px 0 0 #ffc46c;
+    }
+
+    .guide-card--green {
+      border-color: rgba(84, 222, 148, 0.25);
+      box-shadow: inset 3px 0 0 #54de94;
+    }
+
+    .guide-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .guide-step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      background: rgba(92, 214, 255, 0.16);
+      color: #5cd6ff;
+      border: 1px solid rgba(92, 214, 255, 0.36);
+      margin-top: 1px;
+    }
+
+    .guide-card--amber .guide-step-num {
+      background: rgba(255, 196, 108, 0.16);
+      color: #ffc46c;
+      border-color: rgba(255, 196, 108, 0.36);
+    }
+
+    .guide-card--green .guide-step-num {
+      background: rgba(84, 222, 148, 0.16);
+      color: #54de94;
+      border-color: rgba(84, 222, 148, 0.36);
+    }
+
+    .guide-card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #f8fafc;
+    }
+
+    .guide-bullets {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #d6e0ef;
+    }
+
+    .guide-bullets li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .guide-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #5cd6ff;
+    }
+
+    .guide-card--amber .guide-bullets li::before {
+      background: #ffc46c;
+    }
+
+    .guide-card--green .guide-bullets li::before {
+      background: #54de94;
+    }
+
+    .guide-body {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #d6e0ef;
+    }
+
+    .hl-cyan {
+      color: #5cd6ff;
+      font-weight: 700;
+    }
+
+    .hl-amber {
+      color: #ffc46c;
+      font-weight: 700;
+    }
+
+    .hl-green {
+      color: #54de94;
+      font-weight: 700;
+    }
+
+    .guide-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .guide-stat-box {
+      background: #0b0f17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .guide-stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #5cd6ff;
+    }
+
+    .guide-stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .guide-diagram {
+      background: #0b0f17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px;
+      margin: 11px 0 4px;
+    }
+
+    .guide-diagram svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .guide-trivia-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .guide-trivia-item {
+      background: #0b0f17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+
+    .guide-trivia-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .guide-trivia-tag {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 196, 108, 0.15);
+      color: #ffc46c;
+      border: 1px solid rgba(255, 196, 108, 0.35);
+    }
+
+    .guide-trivia-tag--green {
+      background: rgba(84, 222, 148, 0.15);
+      color: #54de94;
+      border-color: rgba(84, 222, 148, 0.35);
+    }
+
+    .guide-trivia-tag--cyan {
+      background: rgba(92, 214, 255, 0.15);
+      color: #5cd6ff;
+      border-color: rgba(92, 214, 255, 0.35);
+    }
+
+    .guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .guide-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(92, 214, 255, 0.42);
+      background: rgba(92, 214, 255, 0.12);
+      color: #dff6ff;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .guide-jump-btn:hover {
+      background: rgba(92, 214, 255, 0.24);
+      border-color: #5cd6ff;
+    }
+
+    .guide-jump-btn:active {
+      transform: scale(0.97);
+    }
+
+    .guide-jump-btn--amber {
+      border-color: rgba(255, 196, 108, 0.45);
+      background: rgba(255, 196, 108, 0.14);
+      color: #ffe8c2;
+    }
+
+    .guide-jump-btn--amber:hover {
+      background: rgba(255, 196, 108, 0.25);
+      border-color: #ffc46c;
+    }
+
+    .guide-jump-btn--green {
+      border-color: rgba(84, 222, 148, 0.45);
+      background: rgba(84, 222, 148, 0.14);
+      color: #d6ffea;
+    }
+
+    .guide-jump-btn--green:hover {
+      background: rgba(84, 222, 148, 0.25);
+      border-color: #54de94;
+    }
+
     /* Desktop two-column layout */
     @media (min-width: 960px) {
       .layout {
@@ -1092,17 +1426,20 @@
     </section>
 
     <!-- Tabs & Detail Panels -->
-    <section class="inspector-column" aria-label="フレーム・統計・検索パネル">
+    <section class="inspector-column" aria-label="フレーム・統計・検索・仕組みパネル">
       <nav class="tab-nav" role="tablist">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="frame">
-          <span>このフレーム</span>
+          <span>フレーム</span>
           <span class="tab-count tabular" id="tab-frame-count">0</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stats">
-          <span>統計・ランキング</span>
+          <span>統計</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="search">
-          <span>地名・番号検索</span>
+          <span>検索</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="guide">
+          <span>仕組み</span>
         </button>
       </nav>
 
@@ -1169,6 +1506,321 @@
 
         <div id="search-status" class="header-meta" style="margin-bottom: 8px;"></div>
         <div id="search-results" class="cards-list"></div>
+      </div>
+
+      <!-- Tab 4: How It Works / Visual Guide -->
+      <div class="tab-panel" id="panel-guide" role="tabpanel">
+        <div class="guide-shell">
+          <div class="guide-header">
+            <h2 class="guide-heading">仕組み・解説</h2>
+            <span class="guide-pill">ざっくり図解ガイド</span>
+          </div>
+
+          <!-- ① 3行でわかる！このプロジェクト -->
+          <article class="guide-card guide-card--cyan">
+            <div class="guide-card-head">
+              <span class="guide-step-num">①</span>
+              <h3 class="guide-card-title">3行でわかる！このプロジェクト</h3>
+            </div>
+            <ul class="guide-bullets">
+              <li>日本全国 <span class="hl-cyan">108,732個</span> の郵便番号エリアの形だけで「Bad Apple!!」を踊らせる実験！</li>
+              <li>やり方は2通り：<span class="hl-amber">全国から似た形の町を探して回す</span>（マルチ／1ポリゴン）と、<span class="hl-green">東京近郊 5,182個を巨大LEDパネルみたいに光らせる</span>（Phase 2）。</li>
+              <li>形を勝手に伸ばしたり裏返したりせず、<span class="hl-cyan">本物の地図の形そのまま</span>で勝負しています。</li>
+            </ul>
+            <div class="guide-stat-strip">
+              <div class="guide-stat-box">
+                <div class="guide-stat-val">108,732</div>
+                <div class="guide-stat-lbl">全国の町エリア</div>
+              </div>
+              <div class="guide-stat-box">
+                <div class="guide-stat-val" style="color:#ffc46c;">5,182</div>
+                <div class="guide-stat-lbl">東京LEDパネル</div>
+              </div>
+              <div class="guide-stat-box">
+                <div class="guide-stat-val" style="color:#54de94;">ズルなし</div>
+                <div class="guide-stat-lbl">裏返し・変形ゼロ</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ② ワザ1：回してもバレない指紋 -->
+          <article class="guide-card guide-card--cyan">
+            <div class="guide-card-head">
+              <span class="guide-step-num">②</span>
+              <h3 class="guide-card-title">ワザ1：全国10万個の町に「回してもバレない指紋」をつける</h3>
+            </div>
+            <p class="guide-body">
+              町の形を重心からレーダーチャート（<span class="hl-cyan">8つの同心円 × 32方向</span>）で測り、ぐるっと一周の「波の強さ（FFT）」だけを取り出します。すると <span class="hl-green">0°でも 73°でも 215°でも同じ64個の数字（指紋）</span> になり、回転したキャラにも一瞬で似た町が見つかります！
+            </p>
+            <div class="guide-diagram" aria-label="レーダーチャートと回転不変FFT指紋の図解">
+              <svg viewBox="0 0 360 132" role="img" aria-label="ポリゴンから同心円レーダーで計測し、FFTで回転しても同じ指紋になる図">
+                <!-- Radar Rings -->
+                <g transform="translate(74, 62)">
+                  <circle r="46" fill="none" stroke="rgba(92,214,255,0.16)" stroke-width="1" />
+                  <circle r="35" fill="none" stroke="rgba(92,214,255,0.22)" stroke-width="1" />
+                  <circle r="24" fill="none" stroke="rgba(92,214,255,0.28)" stroke-width="1" />
+                  <circle r="13" fill="none" stroke="rgba(92,214,255,0.34)" stroke-width="1" />
+                  <!-- Radial lines -->
+                  <line x1="-48" y1="0" x2="48" y2="0" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                  <line x1="0" y1="-48" x2="0" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                  <line x1="-34" y1="-34" x2="34" y2="34" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                  <line x1="-34" y1="34" x2="34" y2="-34" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                  <!-- Town polygon -->
+                  <polygon points="-14,-34 12,-38 34,-14 28,18 6,36 -26,28 -38,-4" fill="rgba(92,214,255,0.25)" stroke="#5cd6ff" stroke-width="2" stroke-linejoin="round" />
+                  <circle r="3.5" fill="#ffc46c" />
+                  <text x="16" y="-2" fill="#ffc46c" font-size="9" font-weight="700">重心</text>
+                </g>
+                <text x="74" y="124" text-anchor="middle" fill="#9aa7bd" font-size="10" font-weight="700">8円 × 32方向 レーダー</text>
+
+                <!-- Arrow -->
+                <line x1="132" y1="62" x2="174" y2="62" stroke="#ffc46c" stroke-width="2.2" />
+                <polygon points="174,57 183,62 174,67" fill="#ffc46c" />
+                <text x="155" y="51" text-anchor="middle" fill="#ffc46c" font-size="10" font-weight="800">FFT</text>
+
+                <!-- Fingerprint box -->
+                <rect x="190" y="12" width="162" height="94" rx="10" fill="#151c28" stroke="rgba(84,222,148,0.45)" stroke-width="1.2" />
+                <text x="271" y="29" text-anchor="middle" fill="#54de94" font-size="10" font-weight="800">0° / 73° / 215° でも同じ！</text>
+                <!-- Wave bars -->
+                <g transform="translate(204, 88)">
+                  <rect x="0" y="-38" width="7" height="38" rx="2" fill="#5cd6ff" />
+                  <rect x="10" y="-24" width="7" height="24" rx="2" fill="#54de94" />
+                  <rect x="20" y="-44" width="7" height="44" rx="2" fill="#5cd6ff" />
+                  <rect x="30" y="-18" width="7" height="18" rx="2" fill="#54de94" />
+                  <rect x="40" y="-31" width="7" height="31" rx="2" fill="#5cd6ff" />
+                  <rect x="50" y="-41" width="7" height="41" rx="2" fill="#ffc46c" />
+                  <rect x="60" y="-14" width="7" height="14" rx="2" fill="#54de94" />
+                  <rect x="70" y="-29" width="7" height="29" rx="2" fill="#5cd6ff" />
+                  <rect x="80" y="-36" width="7" height="36" rx="2" fill="#54de94" />
+                  <rect x="90" y="-21" width="7" height="21" rx="2" fill="#5cd6ff" />
+                  <rect x="100" y="-12" width="7" height="12" rx="2" fill="#ffc46c" />
+                  <rect x="110" y="-26" width="7" height="26" rx="2" fill="#54de94" />
+                  <rect x="120" y="-16" width="7" height="16" rx="2" fill="#5cd6ff" />
+                  <rect x="130" y="-9" width="7" height="9" rx="2" fill="#54de94" />
+                </g>
+                <text x="271" y="100" text-anchor="middle" fill="#d6e0ef" font-size="9.5" font-weight="700">回転しても同じ指紋（64個の波）</text>
+                <text x="271" y="124" text-anchor="middle" fill="#9aa7bd" font-size="10" font-weight="700">108,732エリア分を事前計算</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- ③ ワザ2：裏返し禁止！本物の形のまま回す -->
+          <article class="guide-card guide-card--amber">
+            <div class="guide-card-head">
+              <span class="guide-step-num">③</span>
+              <h3 class="guide-card-title">ワザ2：ズルなしルール「裏返し禁止！本物の形のまま回す」</h3>
+            </div>
+            <p class="guide-body">
+              10万個ぜんぶと図形の重ね合わせをすると時間がかかりすぎるため、①まず指紋で <span class="hl-amber">0.001秒で上位128候補</span> に絞り込み、②<span class="hl-cyan">鏡像反転（裏返し）は一切禁止</span> のガチルールで360°ぐるぐる回して、一番ピッタリ重なる角度と大きさを決めています。
+            </p>
+            <div class="guide-diagram" aria-label="108,732件から上位128件へ絞り込み360度回転テストを行う流れ">
+              <svg viewBox="0 0 360 106" role="img" aria-label="108,732件から指紋で128件に絞り、360度回転テストと微調整を行うフロー図">
+                <!-- Step 1 -->
+                <rect x="4" y="10" width="78" height="68" rx="9" fill="#151c28" stroke="rgba(92,214,255,0.45)" stroke-width="1.2" />
+                <text x="43" y="34" text-anchor="middle" fill="#5cd6ff" font-size="11.5" font-weight="800">108,732件</text>
+                <text x="43" y="51" text-anchor="middle" fill="#d6e0ef" font-size="9.5">全国ポリゴン</text>
+                <text x="43" y="65" text-anchor="middle" fill="#9aa7bd" font-size="8.5">指紋DB</text>
+
+                <line x1="83" y1="44" x2="91" y2="44" stroke="#9aa7bd" stroke-width="1.8" />
+                <polygon points="89,40 94,44 89,48" fill="#9aa7bd" />
+
+                <!-- Step 2 -->
+                <rect x="95" y="10" width="78" height="68" rx="9" fill="#151c28" stroke="rgba(255,196,108,0.5)" stroke-width="1.2" />
+                <text x="134" y="34" text-anchor="middle" fill="#ffc46c" font-size="11" font-weight="800">指紋で128件</text>
+                <text x="134" y="51" text-anchor="middle" fill="#d6e0ef" font-size="9.5">高速絞り込み</text>
+                <text x="134" y="65" text-anchor="middle" fill="#ffc46c" font-size="8.5" font-weight="700">約0.001秒</text>
+
+                <line x1="174" y1="44" x2="182" y2="44" stroke="#9aa7bd" stroke-width="1.8" />
+                <polygon points="180,40 185,44 180,48" fill="#9aa7bd" />
+
+                <!-- Step 3 -->
+                <rect x="186" y="10" width="78" height="68" rx="9" fill="#151c28" stroke="rgba(92,214,255,0.45)" stroke-width="1.2" />
+                <text x="225" y="34" text-anchor="middle" fill="#5cd6ff" font-size="10.5" font-weight="800">360°回転テスト</text>
+                <text x="225" y="51" text-anchor="middle" fill="#d6e0ef" font-size="9.5">ぐるぐる比較</text>
+                <text x="225" y="65" text-anchor="middle" fill="#ffc46c" font-size="8.5" font-weight="700">裏返し禁止!</text>
+
+                <line x1="265" y1="44" x2="273" y2="44" stroke="#9aa7bd" stroke-width="1.8" />
+                <polygon points="271,40 276,44 271,48" fill="#9aa7bd" />
+
+                <!-- Step 4 -->
+                <rect x="277" y="10" width="79" height="68" rx="9" fill="#151c28" stroke="rgba(84,222,148,0.55)" stroke-width="1.2" />
+                <text x="316.5" y="34" text-anchor="middle" fill="#54de94" font-size="10.5" font-weight="800">本物の形で</text>
+                <text x="316.5" y="48" text-anchor="middle" fill="#54de94" font-size="10.5" font-weight="800">微調整</text>
+                <text x="316.5" y="65" text-anchor="middle" fill="#d6e0ef" font-size="8.5">角度・倍率確定</text>
+
+                <text x="180" y="96" text-anchor="middle" fill="#9aa7bd" font-size="9.5">※ 鏡像反転は一切使わず、実在する町の形そのままを回転して配置</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- ④ 実データおもしろトリビア -->
+          <article class="guide-card guide-card--amber">
+            <div class="guide-card-head">
+              <span class="guide-step-num">④</span>
+              <h3 class="guide-card-title">実データおもしろトリビア（タップでそのシーンへ！）</h3>
+            </div>
+            <div class="guide-trivia-list">
+              <div class="guide-trivia-item">
+                <div class="guide-trivia-title">
+                  <span>MVPの町：熊本県荒尾市上井手（〒864-0013）</span>
+                  <span class="guide-trivia-tag">724回登場</span>
+                </div>
+                <p class="guide-body">
+                  どんなシルエットにも不思議とハマる「汎用シルエット王」！全編を通してなんと <span class="hl-amber">724回</span> も登場しています。
+                </p>
+                <div class="guide-actions">
+                  <button type="button" class="guide-jump-btn guide-jump-btn--amber js-guide-jump" data-run="phase1" data-frame="1954">
+                    <span>▶</span><span>#1954 (IoU 0.95) を見る</span>
+                  </button>
+                  <button type="button" class="guide-jump-btn js-guide-search" data-run="phase1" data-query="864-0013">
+                    <span>🔍</span><span>864-0013 を検索</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="guide-trivia-item">
+                <div class="guide-trivia-title">
+                  <span>全部で何個使った？</span>
+                  <span class="guide-trivia-tag guide-trivia-tag--green">47都道府県制覇</span>
+                </div>
+                <p class="guide-body">
+                  マルチポリゴン版では日本全国から <span class="hl-green">3,973エリア</span> を動員し、<span class="hl-green">47都道府県すべて制覇</span>！
+                </p>
+                <div class="guide-actions">
+                  <button type="button" class="guide-jump-btn guide-jump-btn--green js-guide-tab" data-run="phase1" data-tab="stats">
+                    <span>📊</span><span>統計タブで都道府県を見る</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="guide-trivia-item">
+                <div class="guide-trivia-title">
+                  <span>1ポリゴン版の無茶ぶり</span>
+                  <span class="guide-trivia-tag guide-trivia-tag--cyan">平均一致度 74.6%</span>
+                </div>
+                <p class="guide-body">
+                  キャラ全体や複数人が並ぶシーンまで「たった1個の郵便番号」だけで無理やり表現するストイックモード。それでも平均 <span class="hl-cyan">74.6%</span> も重なります！
+                </p>
+                <div class="guide-actions">
+                  <button type="button" class="guide-jump-btn js-guide-jump" data-run="single_polygon" data-frame="1500">
+                    <span>▶</span><span>1ポリゴン版 #1500 へ</span>
+                  </button>
+                  <button type="button" class="guide-jump-btn js-guide-jump" data-run="single_polygon" data-frame="300">
+                    <span>▶</span><span>#300 へ</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="guide-trivia-item">
+                <div class="guide-trivia-title">
+                  <span>白黒反転トリック</span>
+                  <span class="guide-trivia-tag">自動前景判定</span>
+                </div>
+                <p class="guide-body">
+                  Bad Apple!! は途中で背景とキャラの白黒が何度も入れ替わります。面積が小さい方を自動判定し、<span class="hl-amber">常にキャラ側が町になる</span> よう切り替え（50%付近のパカパカ防止のヒステリシス付き）。
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- ⑤ ワザ3：Phase 2 東京近郊 LEDパネル -->
+          <article class="guide-card guide-card--green">
+            <div class="guide-card-head">
+              <span class="guide-step-num">⑤</span>
+              <h3 class="guide-card-title">ワザ3：東京近郊 5,182 郵便番号が 1フレーム 0.3ミリ秒で光る裏技</h3>
+            </div>
+            <p class="guide-body">
+              Phase 2 はポリゴンを動かさず、最初に「画面のこのドットは〇〇市〇〇町」という番号マップを1枚だけ作っておきます。あとは元動画の白黒を一瞬で集計して点灯させるだけ！<span class="hl-cyan">東京湾が濃い紺色</span> でくっきり残るので地理感もバッチリです。
+            </p>
+            <div class="guide-diagram" aria-label="番号マップと元動画から0.3msで5,182郵便番号を点灯させる図解">
+              <svg viewBox="0 0 360 108" role="img" aria-label="1回だけ作った番号マップと元動画を合わせて0.3ミリ秒で5182エリアを点灯させる図">
+                <!-- Pixel ID map -->
+                <rect x="4" y="10" width="98" height="76" rx="8" fill="#151c28" stroke="rgba(92,214,255,0.45)" stroke-width="1.2" />
+                <g transform="translate(13, 19)" stroke="#5cd6ff" stroke-opacity="0.45" stroke-width="0.9">
+                  <rect x="0" y="0" width="26" height="18" fill="rgba(92,214,255,0.14)" />
+                  <rect x="26" y="0" width="26" height="18" fill="rgba(255,196,108,0.14)" />
+                  <rect x="52" y="0" width="26" height="18" fill="rgba(84,222,148,0.14)" />
+                  <rect x="0" y="18" width="26" height="18" fill="rgba(84,222,148,0.14)" />
+                  <rect x="26" y="18" width="26" height="18" fill="rgba(92,214,255,0.18)" />
+                  <rect x="52" y="18" width="26" height="18" fill="rgba(92,214,255,0.12)" />
+                  <rect x="0" y="36" width="26" height="18" fill="rgba(255,196,108,0.12)" />
+                  <rect x="26" y="36" width="52" height="18" fill="#0d1b3e" />
+                </g>
+                <text x="53" y="99" text-anchor="middle" fill="#9aa7bd" font-size="9.5" font-weight="700">番号マップ (最初だけ)</text>
+
+                <!-- Multiply/Arrow -->
+                <text x="115" y="52" text-anchor="middle" fill="#ffc46c" font-size="14" font-weight="800">×</text>
+
+                <!-- Fast tally -->
+                <rect x="128" y="10" width="94" height="76" rx="8" fill="#151c28" stroke="rgba(255,196,108,0.45)" stroke-width="1.2" />
+                <text x="175" y="36" text-anchor="middle" fill="#d6e0ef" font-size="10.5" font-weight="700">元動画の白黒を</text>
+                <text x="175" y="51" text-anchor="middle" fill="#d6e0ef" font-size="10.5" font-weight="700">一瞬で集計</text>
+                <rect x="140" y="60" width="70" height="18" rx="9" fill="rgba(255,196,108,0.16)" stroke="rgba(255,196,108,0.45)" />
+                <text x="175" y="72.5" text-anchor="middle" fill="#ffc46c" font-size="9.5" font-weight="800">0.3ms / 1f</text>
+                <text x="175" y="99" text-anchor="middle" fill="#9aa7bd" font-size="9.5" font-weight="700">ポリゴン再描画なし</text>
+
+                <!-- Arrow -->
+                <line x1="226" y1="48" x2="241" y2="48" stroke="#54de94" stroke-width="2" />
+                <polygon points="239,44 246,48 239,52" fill="#54de94" />
+
+                <!-- LED Output -->
+                <rect x="249" y="10" width="107" height="76" rx="8" fill="#0b0f17" stroke="rgba(84,222,148,0.5)" stroke-width="1.2" />
+                <g transform="translate(257, 17)">
+                  <rect x="0" y="0" width="91" height="58" rx="4" fill="#111827" />
+                  <!-- Tokyo Bay -->
+                  <path d="M38,34 L62,30 L74,58 L32,58 Z" fill="#0e224d" />
+                  <!-- Lit postcode LEDs forming silhouette -->
+                  <polygon points="24,10 38,8 42,20 26,22" fill="#eef2f8" />
+                  <polygon points="42,10 56,14 52,26 40,22" fill="#5cd6ff" />
+                  <polygon points="18,24 34,23 36,36 20,38" fill="#eef2f8" />
+                  <polygon points="36,24 52,26 48,34 34,34" fill="#54de94" />
+                  <polygon points="14,40 29,39 31,52 14,54" fill="#eef2f8" />
+                  <polygon points="58,18 74,20 72,32 56,30" fill="#5cd6ff" />
+                  <text x="58" y="51" text-anchor="middle" fill="#5cd6ff" font-size="8" font-weight="700">東京湾</text>
+                </g>
+                <text x="302.5" y="99" text-anchor="middle" fill="#54de94" font-size="9.5" font-weight="800">5,182町 LED点灯</text>
+              </svg>
+            </div>
+            <div class="guide-actions">
+              <button type="button" class="guide-jump-btn guide-jump-btn--green js-guide-jump" data-run="phase2_tokyo" data-frame="1500">
+                <span>▶</span><span>東京5,182パネル (Phase 2) で見る</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- ⑥ 伏線回収：マニフェスト保存と次の進化 -->
+          <article class="guide-card guide-card--cyan">
+            <div class="guide-card-head">
+              <span class="guide-step-num">⑥</span>
+              <h3 class="guide-card-title">伏線回収：「なぜ使った郵便番号と角度を全部メモしてるの？」</h3>
+            </div>
+            <p class="guide-body">
+              どのフレームにどの郵便番号を何度回して置いたかをすべて記録済み（<span class="hl-cyan">マニフェスト保存</span>）。だから次は重い形状マッチングをやり直さず、<span class="hl-amber">国土地理院のリアル航空写真</span> をそのまま貼り込んで「<span class="hl-green">本物の町が空中で踊る</span>」バージョンへ進化できます！
+            </p>
+            <div class="guide-diagram" aria-label="記録済マニフェストと国土地理院の航空写真を合成して次のバージョンへ進化する図">
+              <svg viewBox="0 0 360 96" role="img" aria-label="マニフェスト保存データと国土地理院の航空写真でリアルな町が踊るバージョンへ進化する図">
+                <rect x="4" y="10" width="102" height="68" rx="9" fill="#151c28" stroke="rgba(92,214,255,0.45)" stroke-width="1.2" />
+                <text x="55" y="33" text-anchor="middle" fill="#5cd6ff" font-size="10.5" font-weight="800">全記録マニフェスト</text>
+                <text x="55" y="49" text-anchor="middle" fill="#d6e0ef" font-size="9">郵便番号・角度・位置</text>
+                <text x="55" y="64" text-anchor="middle" fill="#9aa7bd" font-size="8.5">全フレーム保存済</text>
+
+                <text x="116" y="48" text-anchor="middle" fill="#ffc46c" font-size="14" font-weight="800">+</text>
+
+                <rect x="128" y="10" width="102" height="68" rx="9" fill="#151c28" stroke="rgba(255,196,108,0.45)" stroke-width="1.2" />
+                <text x="179" y="33" text-anchor="middle" fill="#ffc46c" font-size="10.5" font-weight="800">国土地理院</text>
+                <text x="179" y="49" text-anchor="middle" fill="#d6e0ef" font-size="9.5" font-weight="700">リアル航空写真</text>
+                <text x="179" y="64" text-anchor="middle" fill="#9aa7bd" font-size="8.5">テクスチャ貼付</text>
+
+                <line x1="234" y1="44" x2="246" y2="44" stroke="#54de94" stroke-width="2" />
+                <polygon points="244,40 251,44 244,48" fill="#54de94" />
+
+                <rect x="253" y="10" width="103" height="68" rx="9" fill="#151c28" stroke="rgba(84,222,148,0.55)" stroke-width="1.2" />
+                <text x="304.5" y="33" text-anchor="middle" fill="#54de94" font-size="10.5" font-weight="800">本物の町が</text>
+                <text x="304.5" y="49" text-anchor="middle" fill="#54de94" font-size="10.5" font-weight="800">空中で踊る！</text>
+                <text x="304.5" y="64" text-anchor="middle" fill="#d6e0ef" font-size="8.5">再計算ゼロで進化</text>
+              </svg>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
@@ -1694,21 +2346,29 @@
       });
 
       // Seamlessly switch <video> URL preserving time and play/pause state
-      function setVideoUrl(targetSrc, { preserveTime = true } = {}) {
+      function setVideoUrl(targetSrc, { preserveTime = true, targetTime = null } = {}) {
         if (!targetSrc) return;
         const currentAttr = player.getAttribute("src");
-        if (currentAttr === targetSrc) return;
+        if (currentAttr === targetSrc) {
+          if (targetTime !== null && player.readyState >= 1) {
+            player.currentTime = Number.isFinite(player.duration)
+              ? clamp(targetTime, 0, Math.max(0, player.duration - 0.001))
+              : targetTime;
+          }
+          return;
+        }
 
-        const wasPlaying = !player.paused;
-        const savedTime = preserveTime ? (player.currentTime || 0) : 0;
+        const wasPlaying = !player.paused && targetTime === null;
+        const shouldSeek = targetTime !== null || preserveTime;
+        const savedTime = targetTime !== null ? targetTime : (preserveTime ? (player.currentTime || 0) : 0);
         const seq = ++state.switchSeq;
 
         const onLoaded = () => {
           if (seq !== state.switchSeq) return;
-          const targetTime = Number.isFinite(player.duration)
+          const resolvedTime = Number.isFinite(player.duration)
             ? clamp(savedTime, 0, Math.max(0, player.duration - 0.001))
             : savedTime;
-          if (preserveTime && Math.abs((player.currentTime || 0) - targetTime) > 0.005) {
+          if (shouldSeek && Math.abs((player.currentTime || 0) - resolvedTime) > 0.005) {
             const onSeeked = () => {
               if (seq !== state.switchSeq) return;
               if (wasPlaying) {
@@ -1716,7 +2376,7 @@
               }
             };
             player.addEventListener("seeked", onSeeked, { once: true });
-            player.currentTime = targetTime;
+            player.currentTime = resolvedTime;
           } else if (wasPlaying) {
             player.play().catch(() => {});
           }
@@ -1806,20 +2466,24 @@
       });
 
       // Tabs
+      function activateTab(targetTab) {
+        if (!targetTab) return;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.tab === targetTab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `panel-${targetTab}`);
+        });
+        if (targetTab === "search" && state.lastSearchQuery === null) {
+          runSearch(searchInput.value || "");
+        }
+      }
+
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const targetTab = btn.dataset.tab;
-          document.querySelectorAll(".tab-btn").forEach((b) => {
-            const active = b.dataset.tab === targetTab;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", String(active));
-          });
-          document.querySelectorAll(".tab-panel").forEach((panel) => {
-            panel.classList.toggle("active", panel.id === `panel-${targetTab}`);
-          });
-          if (targetTab === "search" && state.lastSearchQuery === null) {
-            runSearch(searchInput.value || "");
-          }
+          activateTab(btn.dataset.tab);
         });
       });
 
@@ -2385,7 +3049,7 @@
         }
       });
 
-      async function selectRun(runId, { preserveTime = true } = {}) {
+      async function selectRun(runId, { preserveTime = true, targetFrame = null } = {}) {
         state.currentRunId = runId;
         state.selectedPlacementId = null;
         state.lastSearchQuery = null;
@@ -2400,10 +3064,19 @@
         const run = getActiveRun();
         btnSrcRun.title = (run && run.label) || "出力動画";
 
-        const savedTime = preserveTime ? (player.currentTime || 0) : 0;
+        const useTargetFrame = targetFrame !== null && Number.isFinite(targetFrame);
+        if (useTargetFrame && !player.paused) {
+          player.pause();
+        }
+        const savedTime = useTargetFrame
+          ? (targetFrame / (state.fps || 30)) + (0.15 / (state.fps || 30))
+          : (preserveTime ? (player.currentTime || 0) : 0);
         const seq = ++state.runSwitchSeq;
 
-        setVideoUrl((run && run.video_url) || `/video/${encodeURIComponent(runId)}.mp4`, { preserveTime });
+        setVideoUrl((run && run.video_url) || `/video/${encodeURIComponent(runId)}.mp4`, {
+          preserveTime: preserveTime || useTargetFrame,
+          targetTime: useTargetFrame ? savedTime : null,
+        });
 
         try {
           headerMeta.textContent = "読み込み中...";
@@ -2430,8 +3103,13 @@
           renderTopAreas(s.top_areas, s.mode);
           renderPrefectures(s.prefecture_counts, s.mode, s.unique_prefectures);
 
-          const targetFrame = preserveTime ? timeSecToFrame(savedTime) : 0;
-          await loadAndRenderFrame(targetFrame);
+          const resolvedFrame = useTargetFrame
+            ? clamp(Math.round(targetFrame), 0, maxF)
+            : (preserveTime ? timeSecToFrame(savedTime) : 0);
+          if (useTargetFrame && player.readyState >= 1) {
+            player.currentTime = frameToTimeSec(resolvedFrame);
+          }
+          await loadAndRenderFrame(resolvedFrame);
 
           const searchTabBtn = document.querySelector('.tab-btn[data-tab="search"]');
           if (searchTabBtn && searchTabBtn.classList.contains("active")) {
@@ -2448,6 +3126,68 @@
           `;
         }
       }
+
+      // Guide Tab Interactive Jump / Search Buttons
+      async function jumpToRunAndFrame(runId, frameIdx = null, { targetTab = "frame" } = {}) {
+        const hasRun = !runId || state.runs.some((r) => r.id === runId);
+        const effectiveRunId = hasRun ? runId : state.currentRunId;
+
+        if (targetTab) {
+          activateTab(targetTab);
+        }
+
+        if (effectiveRunId && effectiveRunId !== state.currentRunId) {
+          await selectRun(effectiveRunId, {
+            preserveTime: frameIdx === null,
+            targetFrame: frameIdx,
+          });
+        } else {
+          if (state.videoSource === "source") {
+            switchVideoSource("run");
+          }
+          if (frameIdx !== null && Number.isFinite(frameIdx)) {
+            jumpToFrame(frameIdx, { pauseVideo: true });
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $("panel-guide").addEventListener("click", (e) => {
+        const jumpBtn = e.target.closest(".js-guide-jump");
+        if (jumpBtn) {
+          const runId = jumpBtn.dataset.run || null;
+          const frameAttr = jumpBtn.dataset.frame;
+          const frameIdx = frameAttr !== undefined ? Number(frameAttr) : null;
+          jumpToRunAndFrame(runId, frameIdx, { targetTab: "frame" });
+          return;
+        }
+
+        const searchBtn = e.target.closest(".js-guide-search");
+        if (searchBtn) {
+          const runId = searchBtn.dataset.run || null;
+          const query = searchBtn.dataset.query || "";
+          const hasRun = !runId || state.runs.some((r) => r.id === runId);
+          const effectiveRunId = hasRun ? runId : state.currentRunId;
+          searchInput.value = query;
+          if (effectiveRunId && effectiveRunId !== state.currentRunId) {
+            state.lastSearchQuery = query;
+            activateTab("search");
+            selectRun(effectiveRunId, { preserveTime: true });
+          } else {
+            activateTab("search");
+            runSearch(query);
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const tabBtn = e.target.closest(".js-guide-tab");
+        if (tabBtn) {
+          const runId = tabBtn.dataset.run || null;
+          const tab = tabBtn.dataset.tab || "stats";
+          jumpToRunAndFrame(runId, null, { targetTab: tab });
+        }
+      });
 
       // Bootstrap App
       async function init() {

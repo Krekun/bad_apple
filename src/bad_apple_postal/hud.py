@@ -352,11 +352,14 @@ class HudComposer:
             font=self.f_title,
         )
 
-        # Sample lit postcodes list
-        y_list = y + 90
+        # Sample lit postcodes list (keep clear gap above minimap)
+        map_y0 = self.height - self.minimap_h - 36
+        y_list = y + 88
         draw.text((18, y_list), "主な点灯エリア（例）", fill=(150, 165, 190), font=self.f_small)
         cur_y = y_list + 22
-        for aid in sample_area_ids[:6]:
+        for aid in sample_area_ids[:5]:
+            if cur_y + 42 > map_y0 - 8:
+                break
             info = self.lookup.lookup_area_id(aid)
             if info is None:
                 continue
@@ -379,7 +382,6 @@ class HudComposer:
             cur_y += 46
 
         # Japan minimap highlighting region box
-        map_y0 = self.height - self.minimap_h - 36
         panel.paste(self._minimap_base, (18, map_y0))
         draw.rectangle(
             [18, map_y0, 18 + self.minimap_w, map_y0 + self.minimap_h],

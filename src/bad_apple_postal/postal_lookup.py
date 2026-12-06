@@ -60,6 +60,56 @@ PREF_NAMES: dict[str, str] = {
     "47": "沖縄県",
 }
 
+PREF_NAMES_EN: dict[str, str] = {
+    "01": "Hokkaido",
+    "02": "Aomori Pref.",
+    "03": "Iwate Pref.",
+    "04": "Miyagi Pref.",
+    "05": "Akita Pref.",
+    "06": "Yamagata Pref.",
+    "07": "Fukushima Pref.",
+    "08": "Ibaraki Pref.",
+    "09": "Tochigi Pref.",
+    "10": "Gunma Pref.",
+    "11": "Saitama Pref.",
+    "12": "Chiba Pref.",
+    "13": "Tokyo",
+    "14": "Kanagawa Pref.",
+    "15": "Niigata Pref.",
+    "16": "Toyama Pref.",
+    "17": "Ishikawa Pref.",
+    "18": "Fukui Pref.",
+    "19": "Yamanashi Pref.",
+    "20": "Nagano Pref.",
+    "21": "Gifu Pref.",
+    "22": "Shizuoka Pref.",
+    "23": "Aichi Pref.",
+    "24": "Mie Pref.",
+    "25": "Shiga Pref.",
+    "26": "Kyoto Pref.",
+    "27": "Osaka Pref.",
+    "28": "Hyogo Pref.",
+    "29": "Nara Pref.",
+    "30": "Wakayama Pref.",
+    "31": "Tottori Pref.",
+    "32": "Shimane Pref.",
+    "33": "Okayama Pref.",
+    "34": "Hiroshima Pref.",
+    "35": "Yamaguchi Pref.",
+    "36": "Tokushima Pref.",
+    "37": "Kagawa Pref.",
+    "38": "Ehime Pref.",
+    "39": "Kochi Pref.",
+    "40": "Fukuoka Pref.",
+    "41": "Saga Pref.",
+    "42": "Nagasaki Pref.",
+    "43": "Kumamoto Pref.",
+    "44": "Oita Pref.",
+    "45": "Miyazaki Pref.",
+    "46": "Kagoshima Pref.",
+    "47": "Okinawa Pref.",
+}
+
 
 def normalize_postal_code(code: str) -> str:
     """Strip hyphens/spaces/symbols from a postal code string."""
@@ -72,6 +122,14 @@ def format_postal_code(code: str) -> str:
     if len(clean) == 7 and clean.isdigit():
         return f"{clean[:3]}-{clean[3:]}"
     return clean
+
+
+def clean_postal_town(town: str) -> str:
+    """Strip placeholder '以下に掲載がない場合' from Japanese postal town names."""
+    if "以下に掲載がない場合" not in town:
+        return town.strip()
+    cleaned = town.replace("以下に掲載がない場合", "").strip()
+    return cleaned if cleaned else "（その他地域）"
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +146,13 @@ class PostalInfo:
     origin_lon: float
     origin_lat: float
     area_m2: float
+    population_est: float | None = None
+    households_est: float | None = None
+    population_density_km2: float | None = None
+
+    @property
+    def pref_name_en(self) -> str:
+        return PREF_NAMES_EN.get(self.pref_code, self.pref_code)
 
     @property
     def postal_code_fmt(self) -> str:
@@ -100,6 +165,14 @@ class PostalInfo:
     @property
     def full_address(self) -> str:
         return f"{self.pref_name}{self.ward_name}{self.postal_town}"
+
+    @property
+    def display_town(self) -> str:
+        return clean_postal_town(self.postal_town)
+
+    @property
+    def display_address(self) -> str:
+        return f"{self.pref_name}{self.ward_name}{self.display_town}"
 
     @property
     def area_km2(self) -> float:
@@ -132,6 +205,10 @@ class PostalInfo:
             "origin_lat": round(self.origin_lat, 6),
             "area_m2": self.area_m2,
             "area_km2": round(self.area_km2, 3),
+            "population_est": self.population_est,
+            "households_est": self.households_est,
+            "population_density_km2": self.population_density_km2,
+            "pref_name_en": self.pref_name_en,
             "google_maps_url": self.google_maps_url,
             "gsi_maps_url": self.gsi_maps_url,
         }
@@ -140,9 +217,12 @@ class PostalInfo:
 class PostalLookup:
     """Fast stdlib-only SQLite lookup for Japanese postal code metadata."""
 
-    _SELECT_COLS = (
+    _BASE_SELECT_COLS = (
         "area_id, postal_code, pref_code, pref_name, municipality_code, "
         "ward_name, postal_town, origin_lon, origin_lat, area_m2"
+    )
+    _POP_SELECT_COLS = (
+        _BASE_SELECT_COLS + ", population_est, households_est, population_density_km2"
     )
 
     def __init__(self, db_path: Path) -> None:
@@ -150,11 +230,21 @@ class PostalLookup:
         if not self.db_path.exists():
             raise FileNotFoundError(f"Postal lookup database not found: {self.db_path}")
         self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        cols = {str(r[1]) for r in self._conn.execute("PRAGMA table_info(postal_areas)").fetchall()}
+        self._has_pop_cols = {
+            "population_est",
+            "households_est",
+            "population_density_km2",
+        }.issubset(cols)
+        self._SELECT_COLS = self._POP_SELECT_COLS if self._has_pop_cols else self._BASE_SELECT_COLS
 
     def close(self) -> None:
         self._conn.close()
 
     def _row_to_info(self, row: tuple[Any, ...]) -> PostalInfo:
+        pop = float(row[10]) if self._has_pop_cols and row[10] is not None else None
+        hh = float(row[11]) if self._has_pop_cols and row[11] is not None else None
+        dens = float(row[12]) if self._has_pop_cols and row[12] is not None else None
         return PostalInfo(
             area_id=int(row[0]),
             postal_code=str(row[1]),
@@ -166,6 +256,9 @@ class PostalLookup:
             origin_lon=float(row[7]),
             origin_lat=float(row[8]),
             area_m2=float(row[9]),
+            population_est=pop,
+            households_est=hh,
+            population_density_km2=dens,
         )
 
     def lookup(self, postal_code: str) -> PostalInfo | None:
@@ -231,9 +324,71 @@ class PostalLookup:
             ).fetchall()
         ]
 
+    def iter_centroids_with_pref(self) -> list[tuple[float, float, str]]:
+        """Return (origin_lon, origin_lat, pref_code) for all rows."""
+        return [
+            (float(r[0]), float(r[1]), str(r[2]))
+            for r in self._conn.execute(
+                "SELECT origin_lon, origin_lat, pref_code FROM postal_areas"
+            ).fetchall()
+        ]
 
-def build_postal_lookup_db(areas_parquet: Path, out_sqlite: Path) -> Path:
-    """Build standalone SQLite lookup database from areas.parquet."""
+
+def _load_inaka_population(
+    inaka_parquet: Path,
+    expected_postal_codes: list[str],
+    expected_area_ids: list[int],
+) -> dict[int, tuple[float | None, float | None, float | None]]:
+    """Query population columns from inaka parquet and verify row alignment against areas."""
+    import duckdb
+
+    con = duckdb.connect()
+    try:
+        con.execute("INSTALL spatial; LOAD spatial;")
+        parquet_str = str(inaka_parquet).replace("'", "''")
+        rows = con.execute(
+            f"""
+            SELECT
+                (ROW_NUMBER() OVER () - 1)::INTEGER AS area_id,
+                COALESCE(postal_code, '')::VARCHAR AS postal_code,
+                population_est::DOUBLE AS population_est,
+                households_est::DOUBLE AS households_est,
+                population_density_km2::DOUBLE AS population_density_km2
+            FROM read_parquet('{parquet_str}')
+            WHERE geometry IS NOT NULL AND NOT ST_IsEmpty(geometry)
+            """
+        ).fetchall()
+    finally:
+        con.close()
+
+    if len(rows) != len(expected_area_ids):
+        raise ValueError(
+            f"Row count mismatch between areas ({len(expected_area_ids)}) "
+            f"and inaka parquet ({len(rows)})"
+        )
+
+    pop_by_aid: dict[int, tuple[float | None, float | None, float | None]] = {}
+    for idx, (aid, pcode, pop, hh, dens) in enumerate(rows):
+        if int(aid) != int(expected_area_ids[idx]) or str(pcode) != str(expected_postal_codes[idx]):
+            raise ValueError(
+                f"Alignment mismatch at row {idx}: expected (area_id={expected_area_ids[idx]}, "
+                f"postal_code={expected_postal_codes[idx]}), "
+                f"got (area_id={aid}, postal_code={pcode})"
+            )
+        pop_by_aid[int(aid)] = (
+            float(pop) if pop is not None else None,
+            float(hh) if hh is not None else None,
+            float(dens) if dens is not None else None,
+        )
+    return pop_by_aid
+
+
+def build_postal_lookup_db(
+    areas_parquet: Path,
+    out_sqlite: Path,
+    inaka_parquet: Path | None = None,
+) -> Path:
+    """Build standalone SQLite lookup DB from areas.parquet, optionally joining population."""
     import pyarrow.parquet as pq
 
     table = pq.read_table(
@@ -253,6 +408,14 @@ def build_postal_lookup_db(areas_parquet: Path, out_sqlite: Path) -> Path:
     cols = table.to_pydict()
     n = len(cols["area_id"])
 
+    pop_by_aid: dict[int, tuple[float | None, float | None, float | None]] = {}
+    if inaka_parquet is not None and inaka_parquet.exists():
+        pop_by_aid = _load_inaka_population(
+            inaka_parquet,
+            expected_postal_codes=[str(c) for c in cols["postal_code"]],
+            expected_area_ids=[int(a) for a in cols["area_id"]],
+        )
+
     out_sqlite.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_sqlite.with_suffix(".sqlite.tmp")
     tmp_path.unlink(missing_ok=True)
@@ -271,16 +434,21 @@ def build_postal_lookup_db(areas_parquet: Path, out_sqlite: Path) -> Path:
                 postal_town TEXT NOT NULL,
                 origin_lon REAL NOT NULL,
                 origin_lat REAL NOT NULL,
-                area_m2 REAL NOT NULL
+                area_m2 REAL NOT NULL,
+                population_est REAL,
+                households_est REAL,
+                population_density_km2 REAL
             )
             """
         )
         batch = []
         for i in range(n):
+            aid = int(cols["area_id"][i])
             pref_code = str(cols["pref_code"][i]).zfill(2)
+            pop, hh, dens = pop_by_aid.get(aid, (None, None, None))
             batch.append(
                 (
-                    int(cols["area_id"][i]),
+                    aid,
                     str(cols["postal_code"][i]),
                     pref_code,
                     PREF_NAMES.get(pref_code, pref_code),
@@ -290,10 +458,13 @@ def build_postal_lookup_db(areas_parquet: Path, out_sqlite: Path) -> Path:
                     float(cols["origin_lon"][i]),
                     float(cols["origin_lat"][i]),
                     float(cols["area_m2"][i]),
+                    pop,
+                    hh,
+                    dens,
                 )
             )
         conn.executemany(
-            "INSERT INTO postal_areas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO postal_areas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             batch,
         )
         conn.execute("CREATE INDEX idx_postal_code ON postal_areas (postal_code)")

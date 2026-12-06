@@ -921,6 +921,40 @@ input {
   text-align: center;
 }
 
+.footer-dataset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.footer-dataset-label {
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+.footer-dataset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.footer-dataset-link:hover {
+  background: var(--bg-hover);
+  border-color: var(--paper);
+  text-decoration: none;
+}
+
 .footer-ga a {
   color: var(--text-sub);
   text-decoration: underline;

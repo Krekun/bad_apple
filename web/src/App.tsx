@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type AppTab, Header } from "./components/Header";
+import { ArrowUpRightIcon } from "./components/Icons";
 import { PrefectureMapTab } from "./components/PrefectureMapTab";
 import { SearchPanel } from "./components/SearchPanel";
 import { VideoSyncPlayer } from "./components/VideoSyncPlayer";
@@ -151,6 +152,45 @@ export function App() {
       </main>
 
       <footer className="site-footer">
+        <div className="footer-dataset">
+          <span className="footer-dataset-label">{dict.footerDatasetLabel}</span>
+          <a
+            className="footer-dataset-link"
+            href="https://postal-data.kuretan-lab.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>{dict.footerDatasetSite}</span>
+            <ArrowUpRightIcon width={12} height={12} />
+          </a>
+          <a
+            className="footer-dataset-link"
+            href="https://github.com/Krekun/jp-postal-polygons"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>{dict.footerDatasetGithub}</span>
+            <ArrowUpRightIcon width={12} height={12} />
+          </a>
+          <a
+            className="footer-dataset-link"
+            href="https://github.com/Krekun/jp-postal-polygons/releases/tag/v2026.12"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>{dict.footerDatasetRelease}</span>
+            <ArrowUpRightIcon width={12} height={12} />
+          </a>
+          <a
+            className="footer-dataset-link"
+            href="https://huggingface.co/datasets/Krekun/jp-postal-polygons"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>{dict.footerDatasetHf}</span>
+            <ArrowUpRightIcon width={12} height={12} />
+          </a>
+        </div>
         <div className="footer-ga">
           {dict.footerGaPrefix}
           <a href={dict.footerGaUrl} target="_blank" rel="noreferrer">

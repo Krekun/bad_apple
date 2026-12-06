@@ -60,6 +60,11 @@ export interface Dict {
   mapSelectPrefPrompt: string;
   mapTownsUnit: string;
   mapFramesUnit: string;
+  footerDatasetLabel: string;
+  footerDatasetSite: string;
+  footerDatasetGithub: string;
+  footerDatasetRelease: string;
+  footerDatasetHf: string;
   footerGaPrefix: string;
   footerGaLinkText: string;
   footerGaSuffix: string;
@@ -106,6 +111,11 @@ const JA: Dict = {
   mapSelectPrefPrompt: "都道府県を選択してください",
   mapTownsUnit: "町",
   mapFramesUnit: "f",
+  footerDatasetLabel: "元データ (jp-postal-polygons v2026.12)",
+  footerDatasetSite: "解説・全国地図",
+  footerDatasetGithub: "GitHub",
+  footerDatasetRelease: "Release (v2026.12)",
+  footerDatasetHf: "Hugging Face",
   footerGaPrefix:
     "本サイトではアクセス解析に Google アナリティクス（Cookie を使用）を利用しています。詳細は ",
   footerGaLinkText: "Google のポリシーと規約",
@@ -156,6 +166,11 @@ const EN: Dict = {
   mapSelectPrefPrompt: "Select a prefecture",
   mapTownsUnit: "towns",
   mapFramesUnit: "f",
+  footerDatasetLabel: "Source Dataset (jp-postal-polygons v2026.12)",
+  footerDatasetSite: "Map & Docs",
+  footerDatasetGithub: "GitHub",
+  footerDatasetRelease: "Release (v2026.12)",
+  footerDatasetHf: "Hugging Face",
   footerGaPrefix: "This site uses Google Analytics (cookies) for traffic analytics. See ",
   footerGaLinkText: "how Google uses data from partner sites",
   footerGaSuffix: ".",

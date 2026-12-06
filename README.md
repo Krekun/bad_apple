@@ -31,5 +31,10 @@ pnpm exec wrangler deploy
 
 ## Data Sources & Credits
 
+- Source dataset (`jp-postal-polygons` v2026.12):
+  - Map & Docs: https://postal-data.kuretan-lab.com/
+  - GitHub: https://github.com/Krekun/jp-postal-polygons
+  - Release (`v2026.12`): https://github.com/Krekun/jp-postal-polygons/releases/tag/v2026.12
+  - Hugging Face Datasets: https://huggingface.co/datasets/Krekun/jp-postal-polygons
 - Japanese postal-code polygon geometry & 2020 population estimates derived from e-Stat Census / Ministry of Internal Affairs and Communications & Japan Post datasets
 - Satellite / aerial tiles: Geospatial Information Authority of Japan (国土地理院 `seamlessphoto`)

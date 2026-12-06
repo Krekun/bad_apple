@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://postal-movie.kuretan-lab.com/sitemap.xml

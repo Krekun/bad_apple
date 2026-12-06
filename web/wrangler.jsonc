@@ -3,6 +3,12 @@
   "name": "bad-apple-postal-web",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-06",
+  "routes": [
+    {
+      "pattern": "postal-movie.kuretan-lab.com",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {
